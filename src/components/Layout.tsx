@@ -10,6 +10,7 @@ import { prepareSession } from "@/services/session";
 import { startSync, stopSync } from "@/services/sync";
 import { resetFlagStore } from "@/stores/flagStore";
 import { resetPageStore } from "@/stores/pageStore";
+import { EnvBadge } from "./EnvMarker";
 import { SyncIndicator } from "./SyncIndicator";
 import { UpdatePrompt } from "./UpdatePrompt";
 
@@ -72,7 +73,10 @@ export function Layout() {
   return (
     <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col px-4">
       <header className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3">
-        <span className="font-semibold">{t("app.name")}</span>
+        <span className="flex items-center gap-1.5 font-semibold">
+          {t("app.name")}
+          <EnvBadge />
+        </span>
         <nav aria-label={t("nav.main")} className="flex flex-wrap gap-x-3 gap-y-1 text-sm">
           {NAV_ITEMS.map((item) => (
             <NavLink

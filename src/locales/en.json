@@ -3,6 +3,10 @@
     "name": "bacuy-y",
     "comingSoon": "Available in a later phase."
   },
+  "env": {
+    "stage": "STAGE",
+    "dev": "DEV"
+  },
   "nav": {
     "main": "Main navigation",
     "page": "Page",

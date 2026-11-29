@@ -1,6 +1,7 @@
 import type { FormEvent, ReactNode } from "react";
 import { useId } from "react";
 import { useTranslation } from "react-i18next";
+import { EnvBadge } from "./EnvMarker";
 
 /** Centered card used by every auth screen. */
 export function AuthLayout({
@@ -15,7 +16,10 @@ export function AuthLayout({
   const { t } = useTranslation();
   return (
     <div className="mx-auto flex min-h-full w-full max-w-sm flex-col justify-center px-4 py-10">
-      <p className="mb-6 text-center text-lg font-semibold">{t("app.name")}</p>
+      <p className="mb-6 flex items-center justify-center gap-2 text-lg font-semibold">
+        {t("app.name")}
+        <EnvBadge />
+      </p>
       <h1 className="mb-4 text-xl font-semibold">{title}</h1>
       {children}
       {footer && <div className="mt-6 space-y-2 text-sm">{footer}</div>}

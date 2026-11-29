@@ -18,7 +18,8 @@ test("installable: manifest, icons and service worker pass Chrome's check", asyn
   expect(installabilityErrors.map((e) => e.errorId)).toEqual([]);
 
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
-  expect(manifest).toMatchObject({ name: "bacuy-y", display: "standalone", start_url: "/" });
+  // A local build is DEV ("bacuy-y DEV", src/lib/appEnv.ts); PROD is plain "bacuy-y".
+  expect(manifest).toMatchObject({ name: expect.stringMatching(/^bacuy-y( DEV| STAGE)?$/), display: "standalone", start_url: "/" });
   for (const icon of manifest.icons as { src: string }[]) {
     const res = await page.request.get(`/${icon.src}`);
     expect(res.ok(), icon.src).toBe(true);

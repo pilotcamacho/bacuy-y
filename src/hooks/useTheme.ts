@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
+import { APP_ENV_MARKER } from "@/lib/appEnv";
 import { kvGet, kvSet } from "@/lib/kv";
 
 export type ThemeMode = "system" | "light" | "dark";
@@ -26,7 +27,10 @@ export function resolveTheme(mode: ThemeMode): "light" | "dark" {
   return mode;
 }
 
-/** Puts the `dark` class on <html> and updates <meta name="theme-color">. */
+/**
+ * Puts the `dark` class on <html> and updates <meta name="theme-color"> (the phone's status bar
+ * when installed). STAGE / DEV keep their marker color there in both themes (lib/appEnv.ts).
+ */
 export function applyTheme(mode: ThemeMode) {
   const resolved = resolveTheme(mode);
   const root = document.documentElement;
@@ -34,7 +38,7 @@ export function applyTheme(mode: ThemeMode) {
   root.style.colorScheme = resolved;
   document
     .querySelector('meta[name="theme-color"]')
-    ?.setAttribute("content", themeTokens[resolved].background);
+    ?.setAttribute("content", APP_ENV_MARKER?.color ?? themeTokens[resolved].background);
 }
 
 // Tiny external store so every component sees the same mode.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="112" fill="#4f46e5"/>
+  <g fill="none" stroke="#ffffff" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M132 176l26 26 46-52" stroke-width="30"/>
+    <path d="M248 176h136" stroke-width="30"/>
+    <path d="M132 272h252" stroke-width="30" opacity=".85"/>
+    <path d="M132 360h180" stroke-width="30" opacity=".7"/>
+  </g>
+<defs><clipPath id="env-clip"><rect width="512" height="512" rx="112"/></clipPath></defs><g clip-path="url(#env-clip)"><rect y="376" width="512" height="136" fill="#ea580c"/><text x="256" y="470" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="800" font-size="88" letter-spacing="3" fill="#ffffff">STAGE</text></g></svg>

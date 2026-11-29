@@ -257,6 +257,29 @@ both tick the same habit keep only one increment. Accepted for v1 (noted in the 
 
 ---
 
+## Environments
+
+Two Amplify branches of the same Amplify app (`d2s6xws9njiuy1`). Each branch gets **its own
+backend** (`ampx pipeline-deploy --branch $AWS_BRANCH`: its own Cognito user pool, AppSync API and
+DynamoDB tables) and its own URL, so nothing done in one touches the other:
+
+| Environment | Branch | URL |
+|---|---|---|
+| PROD | `main` | `https://main.d2s6xws9njiuy1.amplifyapp.com` |
+| STAGE | `stage` | `https://stage.d2s6xws9njiuy1.amplifyapp.com` |
+
+- **Flow:** changes go to `stage` first and are tested there; once approved, `stage` is merged
+  into `main` (PROD). Ask before every push to either branch.
+- Different origins: each has its own IndexedDB, `localStorage`, session, service worker and
+  installed app on the same device. Accounts are separate (one sign-up per environment).
+- **Markers** (`src/lib/appEnv.ts`, decided at build time from `AWS_BRANCH`; a build on a
+  developer's machine is DEV, and `VITE_APP_ENV=stage|dev|prod` overrides it): PROD shows nothing
+  extra. STAGE (orange) and DEV (gray) get a 4 px stripe along the top edge (`EnvStripe`, over the
+  page, takes no clicks), a pill next to the app name (`EnvBadge`), that color as `theme-color`
+  (the phone's status bar), `[STAGE]` in the tab title, the manifest name `bacuy-y STAGE`
+  (`short_name` `bacuy STAGE`) and icons with a band (`public/env/`, made by
+  `node scripts/icons.mjs`). Nothing else may differ between the builds.
+
 ## Localization
 
 - Library: `i18next` + `react-i18next` + `i18next-browser-languagedetector`.
@@ -382,7 +405,7 @@ These adapt the expo-amplify-kit conventions to a web-only app.
   `panel-review`, `panel-review-next`,
   `hidden-show-<index>`, `expirations-list`, `expiration-item-<index>`, `expiration-where-<index>`,
   `expiration-renew-<index>`, `expiration-more-<index>`, `expirations-search`, `expiration-waiting`, `hidden-search`, `gratitude-memory`, `gratitude-memory-text`, `groceries-bought`, `grocery-bought-<index>`,
-  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `line-tabs`, `completed-toast`, `completed-list`,
+  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `env-stripe`, `env-badge`, `line-tabs`, `completed-toast`, `completed-list`,
   `completed-item-<index>`, `completed-reopen-<index>`, `completed-more-<index>`, `completed-delete-<index>`,
   `completed-delete-confirm-<index>`, `completed-show-more`).
 - **Packages:** `npm install <pkg>`. Pin exact versions for `aws-amplify` and `@aws-amplify/backend`.

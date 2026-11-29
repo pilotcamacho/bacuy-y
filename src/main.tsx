@@ -1,5 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { EnvStripe } from "@/components/EnvMarker";
 import { RouterProvider, createBrowserRouter } from "react-router-dom";
 import "@/lib/amplify";
 import "@/lib/i18n";
@@ -15,6 +16,7 @@ void initPwa();
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
+    <EnvStripe />
     <RouterProvider router={router} />
   </StrictMode>,
 );

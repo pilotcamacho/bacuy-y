@@ -254,3 +254,5 @@ Record here every model change copied from bacuy-x (date, bacuy-x change, what c
   the Completed page, which reads by status, never lists it).
 
 - **iOS Safari zooms in on a focused form field under 16px.** The line panel focuses its text field on open, so on an iPhone the page zoomed and the panel looked wider than the screen (Close cut off). `src/index.css` sets form fields to at least 16px on touch screens (`pointer: coarse`); Android never zoomed.
+
+- **STAGE / DEV markers come from the build, not the URL.** `vite.config.ts` reads `AWS_BRANCH` (set by Amplify Hosting) and replaces `import.meta.env.VITE_APP_ENV` with a literal; `src/lib/appEnv.ts` reads it behind `typeof import.meta.env` because the Vite config imports the same file under Node. `useTheme.applyTheme` keeps the marker color in `theme-color` in both themes. Local builds (e2e included) are DEV, so `e2e/pwa.spec.ts` accepts `bacuy-y DEV` as the manifest name.
