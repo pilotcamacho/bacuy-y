@@ -279,6 +279,13 @@ DynamoDB tables) and its own URL, so nothing done in one touches the other:
   (the phone's status bar), `[STAGE]` in the tab title, the manifest name `bacuy-y STAGE`
   (`short_name` `bacuy STAGE`) and icons with a band (`public/env/`, made by
   `node scripts/icons.mjs`). Nothing else may differ between the builds.
+- **PROD data → STAGE:** `npm run stage:copy -- --email <email>` (dry run) and then `--yes`
+  (`scripts/stage-copy.ts`). It reads PROD only and refuses any target but the `stage` branch's
+  tables. It replaces that user's STAGE rows with a copy of the PROD ones: re-owned by the STAGE
+  `sub`, with the sub-derived ids (system flags, auto-created gratitude entries, their
+  `ActivityFlag` ids) recomputed and every reference following (`scripts/stage-copy/remap.ts`).
+  The user needs an account in both environments (same email). Afterwards every STAGE device signs
+  out and in again, to drop its local copy.
 
 ## Localization
 

@@ -13,7 +13,8 @@
     "test:watch": "vitest",
     "e2e": "playwright test",
     "sandbox": "ampx sandbox --identifier bacuyy-dev",
-    "test:integration": "vitest run tests/integration"
+    "test:integration": "vitest run tests/integration",
+    "stage:copy": "tsx scripts/stage-copy.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
@@ -36,6 +37,10 @@
     "@aws-amplify/backend": "1.25.1",
     "@aws-amplify/backend-cli": "1.10.0",
     "@aws-appsync/utils": "^2.1.1",
+    "@aws-sdk/client-appsync": "^3.1180.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1180.0",
+    "@aws-sdk/client-dynamodb": "^3.1180.0",
+    "@aws-sdk/lib-dynamodb": "^3.1180.0",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.65.1",
     "@testing-library/jest-dom": "^7.0.1",
@@ -57,6 +62,7 @@
     "jsdom": "^29.1.1",
     "postcss": "^8.5.33",
     "tailwindcss": "^3.4.19",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite": "^8.3.8",
