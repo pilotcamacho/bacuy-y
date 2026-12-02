@@ -10,6 +10,7 @@ import { prepareSession } from "@/services/session";
 import { startSync, stopSync } from "@/services/sync";
 import { resetFlagStore } from "@/stores/flagStore";
 import { resetPageStore } from "@/stores/pageStore";
+import { resetSettingsStore, useSettingsStore } from "@/stores/settingsStore";
 import { EnvBadge } from "./EnvMarker";
 import { SyncIndicator } from "./SyncIndicator";
 import { UpdatePrompt } from "./UpdatePrompt";
@@ -41,7 +42,9 @@ export function Layout() {
         if (outcome === "wiped" || outcome === "cleaned") {
           resetPageStore();
           resetFlagStore();
+          resetSettingsStore();
         }
+        return useSettingsStore.getState().load();
       })
       .catch((e) => console.error("[bacuyy] could not prepare the local data", e))
       .finally(() => {

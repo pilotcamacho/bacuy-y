@@ -222,15 +222,15 @@ describe("tick", () => {
   it("hide from the panel: a quick choice hides it until then, undo brings it back", async () => {
     const user = await typeLine("uno{Enter}dos");
     await user.click(screen.getByTestId("line-more-0"));
-    await user.click(within(screen.getByTestId("line-panel")).getByRole("button", { name: "Mañana 8:00" }));
+    await user.click(within(screen.getByTestId("line-panel")).getByRole("button", { name: "Mañana 6:00" }));
     await flush();
     expect(screen.queryByTestId("line-panel")).toBeNull();
     expect(boxes().map((b) => b.value)).toEqual(["dos"]);
     await waitFor(() => expect(boxes()[0]).toHaveFocus());
     const uno = (await db.getAll("Activity")).find((r) => r.rawInput === "uno")!;
     const back = new Date(uno.hiddenUntil!);
-    expect([back.getHours(), back.getMinutes()]).toEqual([8, 0]);
-    // Before 03:00 "Mañana 8:00" is this morning (the night belongs to the day before).
+    expect([back.getHours(), back.getMinutes()]).toEqual([6, 0]);
+    // Before 03:00 "Mañana 6:00" is this morning (the night belongs to the day before).
     const now = new Date();
     expect(back.getDate()).toBe(new Date(now.getFullYear(), now.getMonth(), now.getDate() + (now.getHours() < 3 ? 0 : 1)).getDate());
     expect(uno.isHidden).toBe(false);

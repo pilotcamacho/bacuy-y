@@ -1,12 +1,12 @@
 import { v5 as uuidv5 } from "uuid";
-import { activityFlagId, BACUYY_NS, flagId } from "../../src/lib/ids";
+import { activityFlagId, BACUYY_NS, flagId, settingId } from "../../src/lib/ids";
 import { DEFAULT_FLAGS } from "../../src/services/flags/defaults";
 
 /**
  * PROD → STAGE copy (CLAUDE.md, Environments): the pure part. Rows are owned by the user's
  * Cognito `sub`, which differs between the two environments' user pools, and some ids are
  * derived from that sub (src/lib/ids.ts): the system flags and the auto-created gratitude
- * entries. Copied as they are, STAGE would seed its own default flags next to them and create
+ * entries, the synced settings. Copied as they are, STAGE would seed its own default flags next to them and create
  * today's gratitude entry twice. So those ids are recomputed for the STAGE sub, and every
  * reference to them (Flag.parentId, ActivityFlag.flagId / activityId / id, Feedback.activityId)
  * follows. Every other id (random v4, bacuy-x import ids) is kept as it is.
@@ -19,9 +19,10 @@ export interface Snapshot {
   Flag: Row[];
   ActivityFlag: Row[];
   Feedback: Row[];
+  Setting: Row[];
 }
 
-export const MODELS = ["Flag", "Activity", "ActivityFlag", "Feedback"] as const;
+export const MODELS = ["Flag", "Activity", "ActivityFlag", "Feedback", "Setting"] as const;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const localStamp = (d: Date) =>
@@ -99,6 +100,12 @@ export function remapSnapshot(src: Snapshot, fromSub: string, toSub: string): Re
     return withOwner({ ...r, id, activityId, flagId: flag });
   });
   const Feedback = src.Feedback.map((r) => withOwner({ ...r, activityId: map(r.activityId) }));
+  // One row per user and key: `settingId(sub, key)`.
+  const Setting = src.Setting.map((r) => {
+    const id = typeof r.key === "string" && r.id === settingId(fromSub, r.key) ? settingId(toSub, r.key) : r.id;
+    if (id !== r.id) changed.set(r.id, id);
+    return withOwner({ ...r, id });
+  });
 
-  return { snapshot: { Activity, Flag, ActivityFlag, Feedback }, changed, counts: { flags, gratitude, activityFlags } };
+  return { snapshot: { Activity, Flag, ActivityFlag, Feedback, Setting }, changed, counts: { flags, gratitude, activityFlags } };
 }

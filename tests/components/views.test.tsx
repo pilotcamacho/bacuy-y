@@ -308,11 +308,11 @@ describe("Hidden view", () => {
     await waitFor(async () => expect(await db.get("Activity", "later")).toMatchObject({ isHidden: true, hiddenUntil: null }));
     await waitFor(() => expect(items()).toEqual(["más adelante", "algún día"]));
 
-    // "algún día" → tomorrow 8:00.
+    // "algún día" → tomorrow 6:00 (the default hide time).
     await user.click(screen.getByRole("button", { name: "Cambiar hasta cuándo se oculta «algún día»" }));
     await user.click(screen.getByTestId("hidden-1-preset-tomorrow"));
     await waitFor(async () => expect((await db.get("Activity", "someday"))!.isHidden).toBe(false));
-    expect(new Date((await db.get("Activity", "someday"))!.hiddenUntil!).getHours()).toBe(8);
+    expect(new Date((await db.get("Activity", "someday"))!.hiddenUntil!).getHours()).toBe(6);
   });
 
   it("a text filter finds any part of the line, ignoring case and accents; Escape clears it", async () => {

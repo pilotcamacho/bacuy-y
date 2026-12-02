@@ -1,3 +1,4 @@
+import { openDB } from "idb";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openLocalDb } from "@/lib/db";
 import type { ActivityFlagRow, ActivityRow, FlagRow, LocalDb } from "@/lib/db/types";
@@ -194,5 +195,41 @@ describe("LocalDb: tombstones, meta, wipe", () => {
     const second = await openLocalDb(name);
     expect((await second.get("Activity", "a1"))?.rawInput).toBe("sigue aquí");
     second.close();
+  });
+
+  it("version 1 → 2 keeps every row and adds the settings store (synced like the others)", async () => {
+    const name = `bacuyy-upgrade-${n}`;
+    const v1 = await openDB(name, 1, {
+      upgrade(d) {
+        const a = d.createObjectStore("activities", { keyPath: "id" });
+        a.createIndex("dirty", "dirty");
+        a.createIndex("position", "position");
+        a.createIndex("status", "status");
+        const f = d.createObjectStore("flags", { keyPath: "id" });
+        f.createIndex("dirty", "dirty");
+        f.createIndex("parentId", "parentId");
+        const af = d.createObjectStore("activityFlags", { keyPath: "id" });
+        af.createIndex("dirty", "dirty");
+        af.createIndex("activityId", "activityId");
+        af.createIndex("flagId", "flagId");
+        const fb = d.createObjectStore("feedbacks", { keyPath: "id" });
+        fb.createIndex("dirty", "dirty");
+        fb.createIndex("activityId", "activityId");
+        d.createObjectStore("sync_meta");
+      },
+    });
+    await v1.put("activities", { ...activity("old", { rawInput: "de antes" }), dirty: 1 });
+    await v1.put("sync_meta", t(5), "lastPulledAt:Activity");
+    v1.close();
+
+    const upgraded = await openLocalDb(name);
+    expect(await upgraded.get("Activity", "old")).toMatchObject({ rawInput: "de antes", dirty: 1 });
+    expect(await upgraded.getMeta("lastPulledAt:Activity")).toBe(t(5));
+    await upgraded.putLocal("Setting", { id: "s1", key: "hideTime", value: "06:00", editedAt: t(1) });
+    expect(await upgraded.dirty("Setting")).toMatchObject([{ id: "s1", value: "06:00", dirty: 1 }]);
+    expect(await upgraded.countDirty()).toBe(2);
+    await upgraded.wipe();
+    expect(await upgraded.getAll("Setting")).toEqual([]);
+    upgraded.close();
   });
 });

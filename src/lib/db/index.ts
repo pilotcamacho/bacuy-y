@@ -13,16 +13,17 @@ import type {
 /** IndexedDB implementation of LocalDb (database `bacuyy`). See docs/03-data-schema.md §7. */
 
 export const DB_NAME = "bacuyy";
-export const DB_VERSION = 1;
+export const DB_VERSION = 2;
 
 export const STORE: { [M in ModelName]: StoreName } = {
   Activity: "activities",
   Flag: "flags",
   ActivityFlag: "activityFlags",
   Feedback: "feedbacks",
+  Setting: "settings",
 };
 
-type StoreName = "activities" | "flags" | "activityFlags" | "feedbacks";
+type StoreName = "activities" | "flags" | "activityFlags" | "feedbacks" | "settings";
 
 interface BacuyyDb extends DBSchema {
   activities: {
@@ -41,10 +42,11 @@ interface BacuyyDb extends DBSchema {
     value: Stored<"Feedback">;
     indexes: { dirty: number; activityId: string };
   };
+  settings: { key: string; value: Stored<"Setting">; indexes: { dirty: number } };
   sync_meta: { key: string; value: unknown };
 }
 
-const ALL_STORES = ["activities", "flags", "activityFlags", "feedbacks", "sync_meta"] as const;
+const ALL_STORES = ["activities", "flags", "activityFlags", "feedbacks", "settings", "sync_meta"] as const;
 
 // idb's typed overloads cannot follow a store name chosen at run time; this view keeps the
 // public API typed while the internals treat every model store the same way.
@@ -88,7 +90,13 @@ export async function openLocalDb(name: string = DB_NAME): Promise<LocalDb> {
 
         database.createObjectStore("sync_meta");
       }
-      // Future versions: add `if (oldVersion < 2) { … }` blocks; never edit the ones above.
+      if (oldVersion < 2) {
+        // 2026-12-02: synced preferences (model Setting). Its pull starts from scratch
+        // (no `lastPulledAt:Setting` yet), so rows other devices wrote arrive on the next sync.
+        const settings = database.createObjectStore("settings", { keyPath: "id" });
+        settings.createIndex("dirty", "dirty");
+      }
+      // Future versions: add `if (oldVersion < 3) { … }` blocks; never edit the ones above.
     },
     blocking() {
       // Another tab opened a newer version: let it upgrade, this tab reloads on next use.

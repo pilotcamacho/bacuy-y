@@ -7,6 +7,7 @@ import { useSwipe } from "@/hooks/useSwipe";
 import type { ActivityRow } from "@/lib/db/types";
 import type { EditorLine } from "@/services/editor";
 import { isRemovedFromTitle, parseLine, type FlagLite, type MarkSpan } from "@/services/marks";
+import { useHideTime } from "@/hooks/useHideTime";
 import type { FocusRequest } from "@/stores/pageStore";
 import { SuggestionList } from "./SuggestionList";
 import { TickCell } from "./TickCell";
@@ -28,7 +29,7 @@ export interface LineHandlers {
   onFocusNeighbour(id: string, direction: -1 | 1, caret: number): void;
   onTick(id: string): void;
   onOpenPanel(id: string): void;
-  /** Swipe right / Ctrl+Shift+H / the moon button: hide until tomorrow 8:00. */
+  /** Swipe right / Ctrl+Shift+H / the moon button: hide until tomorrow at the hide time (Settings). */
   onHideQuick(id: string): void;
   /** Long swipe right / Ctrl+Shift+Alt+H: choose until when. */
   onHidePicker(id: string): void;
@@ -104,6 +105,7 @@ export const LineRow = memo(function LineRow(props: Props) {
   // a soft warm tint and an accent bar at the start, nothing louder (docs/05-line-mapping.md §3).
   const gratitude = row?.activityType === "GRATITUDE" && status !== "COMPLETED";
   const { t } = useTranslation();
+  const hideTime = useHideTime().label;
   const ref = useRef<HTMLTextAreaElement>(null);
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition, isDragging } = useSortable({
     id: line.id,
@@ -178,7 +180,7 @@ export const LineRow = memo(function LineRow(props: Props) {
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       // From anywhere in the line (text, tick, handle): Ctrl/Cmd+. opens the panel,
-      // Ctrl/Cmd+Shift+H hides it until tomorrow 8:00 (+Alt: choose until when).
+      // Ctrl/Cmd+Shift+H hides it until tomorrow at the hide time (+Alt: choose until when).
       onKeyDown={(e) => {
         if (!row || !(e.ctrlKey || e.metaKey)) return;
         if (e.key === "." && !e.altKey) {
@@ -204,7 +206,7 @@ export const LineRow = memo(function LineRow(props: Props) {
           }`}
         >
           <MoonIcon />
-          {swipe.stage === "pick" ? t("hide.swipePick") : t("hide.swipeQuick", { when: t("hide.presets.tomorrow") })}
+          {swipe.stage === "pick" ? t("hide.swipePick") : t("hide.swipeQuick", { when: t("hide.presets.tomorrow", { time: hideTime }) })}
         </div>
       )}
       <div
@@ -294,8 +296,8 @@ export const LineRow = memo(function LineRow(props: Props) {
         type="button"
         onClick={() => row && props.onHideQuick(line.id)}
         disabled={!row}
-        aria-label={t("line.hideQuick", { n: index + 1 })}
-        title={t("line.hideQuick", { n: index + 1 })}
+        aria-label={t("line.hideQuick", { n: index + 1, time: hideTime })}
+        title={t("line.hideQuick", { n: index + 1, time: hideTime })}
         data-testid={`line-hide-${index}`}
         className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded text-neutral-400 opacity-0 outline-none hover:bg-neutral-100 hover:text-neutral-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-indigo-500 group-focus-within:opacity-100 group-hover:opacity-100 disabled:invisible dark:hover:bg-neutral-800 dark:hover:text-neutral-200 [@media(hover:none)]:hidden"
       >

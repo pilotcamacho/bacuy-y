@@ -9,21 +9,23 @@ import type { Schema } from "../../../amplify/data/resource";
  * See docs/03-data-schema.md §7.
  */
 
-export type ModelName = "Activity" | "Flag" | "ActivityFlag" | "Feedback";
+export type ModelName = "Activity" | "Flag" | "ActivityFlag" | "Feedback" | "Setting";
 
-/** Push order: parents before children (CLAUDE.md, Push step 1). */
-export const MODELS: readonly ModelName[] = ["Flag", "Activity", "ActivityFlag", "Feedback"];
+/** Push order: parents before children (CLAUDE.md, Push step 1). `Setting` has no relations. */
+export const MODELS: readonly ModelName[] = ["Flag", "Activity", "ActivityFlag", "Feedback", "Setting"];
 
 export type ActivityRow = Schema["ActivityRow"]["type"];
 export type FlagRow = Schema["FlagRow"]["type"];
 export type ActivityFlagRow = Schema["ActivityFlagRow"]["type"];
 export type FeedbackRow = Schema["FeedbackRow"]["type"];
+export type SettingRow = Schema["SettingRow"]["type"];
 
 export interface RowByModel {
   Activity: ActivityRow;
   Flag: FlagRow;
   ActivityFlag: ActivityFlagRow;
   Feedback: FeedbackRow;
+  Setting: SettingRow;
 }
 
 /** 1 = has local changes not pushed yet. A number because IndexedDB cannot index booleans. */
@@ -37,6 +39,7 @@ export interface IndexByModel {
   Flag: "dirty" | "parentId";
   ActivityFlag: "dirty" | "activityId" | "flagId";
   Feedback: "dirty" | "activityId";
+  Setting: "dirty";
 }
 
 export type MergeOutcome =

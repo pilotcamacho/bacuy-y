@@ -6,6 +6,7 @@ import { diffActivityFlags } from "@/services/lifecycle/activityFlags";
 import { deriveTextFields } from "@/services/lifecycle/derive";
 import { applyStatusAction, canComplete, statusActions, statusForFlags } from "@/services/lifecycle/status";
 import { hidePresetAt, isHiddenNow, nextShowAt } from "@/services/lifecycle/nextShow";
+import { DEFAULT_HIDE_TIME } from "@/services/settings/hideTime";
 import { daysUntil, tick, tickIsClickable, type TickRow } from "@/services/lifecycle/tick";
 
 const SUB = "14b83488-e001-703e-30a3-cefb7b703fd9";
@@ -221,23 +222,34 @@ function now() {
 }
 
 describe("hide until…", () => {
+  const SIX = DEFAULT_HIDE_TIME; // 06:00
   // NOW = Sun 15 Nov 2026, 18:30 local.
-  it("quick choices: 3 hours, tomorrow 8:00, next Monday 8:00, a month (clamped)", () => {
-    expect(hidePresetAt("later", NOW)).toEqual(new Date(2026, 10, 15, 21, 30));
-    expect(hidePresetAt("tomorrow", NOW)).toEqual(new Date(2026, 10, 16, 8));
-    expect(hidePresetAt("monday", NOW)).toEqual(new Date(2026, 10, 16, 8));
-    expect(hidePresetAt("monday", new Date(2026, 10, 16, 7))).toEqual(new Date(2026, 10, 23, 8)); // never today
-    expect(hidePresetAt("nextMonth", NOW)).toEqual(new Date(2026, 11, 15, 8));
-    expect(hidePresetAt("nextMonth", new Date(2027, 0, 31, 10))).toEqual(new Date(2027, 1, 28, 8));
+  it("quick choices: 3 hours, tomorrow 6:00, next Monday 6:00, a month (clamped)", () => {
+    expect(hidePresetAt("later", NOW, SIX)).toEqual(new Date(2026, 10, 15, 21, 30));
+    expect(hidePresetAt("tomorrow", NOW, SIX)).toEqual(new Date(2026, 10, 16, 6));
+    expect(hidePresetAt("monday", NOW, SIX)).toEqual(new Date(2026, 10, 16, 6));
+    expect(hidePresetAt("monday", new Date(2026, 10, 16, 7), SIX)).toEqual(new Date(2026, 10, 23, 6)); // never today
+    expect(hidePresetAt("nextMonth", NOW, SIX)).toEqual(new Date(2026, 11, 15, 6));
+    expect(hidePresetAt("nextMonth", new Date(2027, 0, 31, 10), SIX)).toEqual(new Date(2027, 1, 28, 6));
   });
 
-  it("before 03:00 the night belongs to the day before: tomorrow 8:00 is this morning", () => {
-    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 0, 30))).toEqual(new Date(2026, 10, 18, 8));
-    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 2, 59))).toEqual(new Date(2026, 10, 18, 8));
-    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 3, 0))).toEqual(new Date(2026, 10, 19, 8));
-    expect(hidePresetAt("tomorrow", new Date(2026, 11, 1, 1))).toEqual(new Date(2026, 11, 1, 8)); // month start
+  it("the day-based choices end at the user's hide time; 3 hours ignores it", () => {
+    const at = { hour: 7, minute: 45 };
+    expect(hidePresetAt("tomorrow", NOW, at)).toEqual(new Date(2026, 10, 16, 7, 45));
+    expect(hidePresetAt("monday", NOW, at)).toEqual(new Date(2026, 10, 16, 7, 45));
+    expect(hidePresetAt("nextMonth", NOW, at)).toEqual(new Date(2026, 11, 15, 7, 45));
+    expect(hidePresetAt("later", NOW, at)).toEqual(new Date(2026, 10, 15, 21, 30));
+  });
+
+  it("before 03:00 the night belongs to the day before: tomorrow 6:00 is this morning", () => {
+    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 0, 30), SIX)).toEqual(new Date(2026, 10, 18, 6));
+    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 2, 59), SIX)).toEqual(new Date(2026, 10, 18, 6));
+    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 3, 0), SIX)).toEqual(new Date(2026, 10, 19, 6));
+    expect(hidePresetAt("tomorrow", new Date(2026, 11, 1, 1), SIX)).toEqual(new Date(2026, 11, 1, 6)); // month start
     // Monday 16 Nov at 01:00: still Sunday night, so "Monday" is this morning.
-    expect(hidePresetAt("monday", new Date(2026, 10, 16, 1))).toEqual(new Date(2026, 10, 16, 8));
+    expect(hidePresetAt("monday", new Date(2026, 10, 16, 1), SIX)).toEqual(new Date(2026, 10, 16, 6));
+    // The earliest hide time (03:00) is still in the future at 02:59.
+    expect(hidePresetAt("tomorrow", new Date(2026, 10, 18, 2, 59), { hour: 3, minute: 0 })).toEqual(new Date(2026, 10, 18, 3));
   });
 
   it("isHidden hides with no time; hiddenUntil hides until it passes", () => {

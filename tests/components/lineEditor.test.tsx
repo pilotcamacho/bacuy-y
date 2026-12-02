@@ -8,6 +8,7 @@ import { setDbForTests } from "@/lib/db/instance";
 import type { LocalDb } from "@/lib/db/types";
 import i18n from "@/lib/i18n";
 import { resetPageStoreForTests, usePageStore } from "@/stores/pageStore";
+import { useSettingsStore } from "@/stores/settingsStore";
 
 /**
  * The editor against a real (fake-indexeddb) LocalDb. "Reload" = forget the store, unmount,
@@ -373,18 +374,18 @@ describe("fast hide: swipe right, Ctrl+Shift+H, the moon button", () => {
     return user;
   }
   const stored = async (raw: string) => (await db.getAll("Activity")).find((r) => r.rawInput === raw)!;
-  const tomorrow8 = () => {
+  const tomorrowAt = (hour: number, minute = 0) => {
     const now = new Date();
     const day = now.getHours() < 3 ? now.getDate() : now.getDate() + 1;
-    return new Date(now.getFullYear(), now.getMonth(), day, 8).toISOString();
+    return new Date(now.getFullYear(), now.getMonth(), day, hour, minute).toISOString();
   };
 
-  it("Ctrl+Shift+H hides the line until tomorrow 8:00, with an undo toast", async () => {
+  it("Ctrl+Shift+H hides the line until tomorrow 6:00 (the default hide time), with an undo toast", async () => {
     const user = await twoLines();
     await user.click(boxes()[0]!);
     await user.keyboard("{Control>}{Shift>}H{/Shift}{/Control}");
     await waitFor(() => expect(values()).toEqual(["dos"]));
-    expect((await stored("uno")).hiddenUntil).toBe(tomorrow8());
+    expect((await stored("uno")).hiddenUntil).toBe(tomorrowAt(6));
     expect(boxes()[0]).toHaveFocus();
     await user.click(screen.getByRole("button", { name: "Deshacer" }));
     await waitFor(() => expect(values()).toEqual(["uno", "dos"]));
@@ -395,7 +396,16 @@ describe("fast hide: swipe right, Ctrl+Shift+H, the moon button", () => {
     const user = await twoLines();
     await user.click(screen.getByTestId("line-hide-1"));
     await waitFor(() => expect(values()).toEqual(["uno"]));
-    expect((await stored("dos")).hiddenUntil).toBe(tomorrow8());
+    expect((await stored("dos")).hiddenUntil).toBe(tomorrowAt(6));
+  });
+
+  it("the fast hide and its labels follow the hide time chosen in Settings", async () => {
+    useSettingsStore.setState({ hideTime: { hour: 7, minute: 30 } });
+    const user = await twoLines();
+    expect(screen.getByTestId("line-hide-1")).toHaveAccessibleName("Ocultar hasta mañana 7:30 (renglón 2) · Ctrl+Mayús+H");
+    await user.click(screen.getByTestId("line-hide-1"));
+    await waitFor(() => expect(values()).toEqual(["uno"]));
+    expect((await stored("dos")).hiddenUntil).toBe(tomorrowAt(7, 30));
   });
 
   it("Ctrl+Shift+Alt+H opens the picker; a choice hides, Escape leaves the line as it was", async () => {
@@ -427,14 +437,14 @@ describe("fast hide: swipe right, Ctrl+Shift+H, the moon button", () => {
     if (release) fireEvent.pointerUp(target, { ...opts, clientX: 10 + to });
   }
 
-  it("a swipe right past the first stop hides until tomorrow 8:00; the strip shows the stage", async () => {
+  it("a swipe right past the first stop hides until tomorrow 6:00; the strip shows the stage", async () => {
     await twoLines();
     swipe(screen.getByTestId("line-row-0"), 150, { release: false });
     expect(screen.getByTestId("line-swipe-0")).toHaveAttribute("data-stage", "quick");
-    expect(screen.getByTestId("line-swipe-0")).toHaveTextContent("Ocultar hasta Mañana 8:00");
+    expect(screen.getByTestId("line-swipe-0")).toHaveTextContent("Ocultar hasta Mañana 6:00");
     fireEvent.pointerUp(screen.getByTestId("line-row-0").querySelector("textarea")!, { pointerId: 7, pointerType: "touch", isPrimary: true, clientX: 160 });
     await waitFor(() => expect(values()).toEqual(["dos"]));
-    expect((await stored("uno")).hiddenUntil).toBe(tomorrow8());
+    expect((await stored("uno")).hiddenUntil).toBe(tomorrowAt(6));
   });
 
   it("a long swipe opens the picker; a short one or a vertical move does nothing", async () => {

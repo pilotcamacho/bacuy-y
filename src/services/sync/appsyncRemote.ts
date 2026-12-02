@@ -19,6 +19,7 @@ const upserts: Record<ModelName, (args: any) => Promise<GraphQLResult>> = {
   Flag: (args) => client.mutations.upsertFlag(args),
   ActivityFlag: (args) => client.mutations.upsertActivityFlag(args),
   Feedback: (args) => client.mutations.upsertFeedback(args),
+  Setting: (args) => client.mutations.upsertSetting(args),
 };
 
 const lists: Record<ModelName, (opts: any) => Promise<GraphQLResult>> = {
@@ -26,6 +27,7 @@ const lists: Record<ModelName, (opts: any) => Promise<GraphQLResult>> = {
   Flag: (opts) => client.models.Flag.list(opts),
   ActivityFlag: (opts) => client.models.ActivityFlag.list(opts),
   Feedback: (opts) => client.models.Feedback.list(opts),
+  Setting: (opts) => client.models.Setting.list(opts),
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 

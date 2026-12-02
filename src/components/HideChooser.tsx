@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHideTime } from "@/hooks/useHideTime";
 import { HIDE_PRESETS, hidePresetAt } from "@/services/lifecycle/nextShow";
 
 const BUTTON =
@@ -20,9 +21,10 @@ function toLocalInput(d: Date): string {
 export function HideChooser({ onHide, testPrefix = "hide" }: { onHide(until: string | null): void; testPrefix?: string }) {
   const { t, i18n } = useTranslation();
   const inputId = useId();
+  const hideTime = useHideTime();
   // The choices' times are fixed when the chooser opens.
   const [now] = useState(() => new Date());
-  const [custom, setCustom] = useState(() => toLocalInput(hidePresetAt("tomorrow", now)));
+  const [custom, setCustom] = useState(() => toLocalInput(hidePresetAt("tomorrow", now, hideTime.time)));
   const when = new Intl.DateTimeFormat(i18n.resolvedLanguage, { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const customDate = custom ? new Date(custom) : null;
   const customOk = !!customDate && !Number.isNaN(customDate.getTime()) && customDate.getTime() > now.getTime();
@@ -31,7 +33,7 @@ export function HideChooser({ onHide, testPrefix = "hide" }: { onHide(until: str
     <div className="space-y-2">
       <div className="flex flex-wrap gap-2">
         {HIDE_PRESETS.map((preset) => {
-          const at = hidePresetAt(preset, now);
+          const at = hidePresetAt(preset, now, hideTime.time);
           return (
             <button
               key={preset}
@@ -41,7 +43,7 @@ export function HideChooser({ onHide, testPrefix = "hide" }: { onHide(until: str
               title={when.format(at)}
               onClick={() => onHide(at.toISOString())}
             >
-              {t(`hide.presets.${preset}`)}
+              {t(`hide.presets.${preset}`, { time: hideTime.label })}
             </button>
           );
         })}

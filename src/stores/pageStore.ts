@@ -25,6 +25,7 @@ import { deriveTextFields, newActivityDefaults } from "@/services/lifecycle/deri
 import { applyStatusAction, reactivatedStatus, type StatusAction } from "@/services/lifecycle/status";
 import { tick as tickRule, type PanelSection } from "@/services/lifecycle/tick";
 import { hidePresetAt } from "@/services/lifecycle/nextShow";
+import { useSettingsStore } from "./settingsStore";
 import { expirationRevealAt, isExpirationWaiting } from "@/services/lifecycle/expiration";
 import { isSpaced, reviewDueAt, reviewOutcome } from "@/services/lifecycle/review";
 import { useFeedbackStore } from "./feedbackStore";
@@ -155,7 +156,7 @@ interface PageState {
    * focus moves to the line taking its place; a toast offers undo.
    */
   hide(id: string, until: string | null): Promise<void>;
-  /** The fast hide (swipe right, Ctrl+Shift+H): until tomorrow 8:00 (this morning before 03:00). */
+  /** The fast hide (swipe right, Ctrl+Shift+H): until tomorrow at the hide time (Settings, 6:00 by default; this morning before 03:00). */
   hideQuick(id: string): Promise<void>;
   openHidePicker(id: string): void;
   closeHidePicker(refocus?: boolean): void;
@@ -936,7 +937,7 @@ export const usePageStore = create<PageState>((set, get) => {
     },
 
     async hideQuick(id) {
-      await get().hide(id, hidePresetAt("tomorrow", new Date()).toISOString());
+      await get().hide(id, hidePresetAt("tomorrow", new Date(), useSettingsStore.getState().hideTime).toISOString());
     },
 
     openHidePicker(id) {

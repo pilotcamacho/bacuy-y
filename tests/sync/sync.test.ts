@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { openLocalDb } from "@/lib/db";
 import type { ActivityRow, LocalDb } from "@/lib/db/types";
-import { activityFlagId, flagId } from "@/lib/ids";
+import { activityFlagId, flagId, settingId } from "@/lib/ids";
 import { kvRemove } from "@/lib/kv";
 import { defaultFlagRows } from "@/services/flags/defaults";
 import { getClockOffset, resetClockForTests } from "@/services/sync/clock";
@@ -178,7 +178,7 @@ describe("pull", () => {
     server.tables.Activity.set("a", { ...old, updatedAt: "2000-01-01T00:00:00.000Z" } as never);
     const before = server.listCalls;
     await pull(a, server.remote(SUB));
-    expect(server.listCalls - before).toBe(5); // Flag, ActivityFlag, Feedback: 1 each; Activity: b–e in 2 pages
+    expect(server.listCalls - before).toBe(6); // Flag, ActivityFlag, Feedback, Setting: 1 each; Activity: b–e in 2 pages
   });
 
   it("only sees the owner's rows", async () => {
@@ -246,6 +246,18 @@ describe("two devices, last edit wins", () => {
     expect(server.rows("Flag")).toHaveLength(10);
     expect(await b.get("Flag", flagId(SUB, "fun"))).toMatchObject({ weight: 40, dirty: 0 });
     expect(await b.countDirty()).toBe(0);
+  });
+
+  it("a setting (deterministic id per user and key) syncs both ways; the later edit wins", async () => {
+    const [a, b] = [await device(), await device()];
+    const id = settingId(SUB, "hideTime");
+    await a.putLocal("Setting", { id, key: "hideTime", value: "06:30", editedAt: T(2) });
+    await b.putLocal("Setting", { id, key: "hideTime", value: "05:00", editedAt: T(4) });
+    await engineFor(a).sync();
+    await engineFor(b).sync();
+    await engineFor(a).sync();
+    expect(server.rows("Setting")).toHaveLength(1);
+    for (const db of [a, b]) expect(await db.get("Setting", id)).toMatchObject({ value: "05:00", dirty: 0, owner: SUB });
   });
 
   it("reconciles marks after a pull: links and status follow the text", async () => {

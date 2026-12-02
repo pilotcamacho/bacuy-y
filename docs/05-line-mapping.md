@@ -173,7 +173,7 @@ a DOM. The store applies the result to `LocalDb`.
 | Drag handle | Same as Alt+arrow, any distance. @dnd-kit with pointer, touch (long-press 250 ms) and keyboard sensors. |
 | Tick / Ctrl+Enter | Type-specific (see §4). |
 | Ctrl+. / ⋯ | Open the side panel for the line. |
-| Swipe right (touch) / Ctrl+Shift+H / ☾ | **Fast hide** until tomorrow 8:00 (see "Hide by hand" in §4). |
+| Swipe right (touch) / Ctrl+Shift+H / ☾ | **Fast hide** until tomorrow at the hide time (Settings, 6:00 by default; see "Hide by hand" in §4). |
 | Long swipe right / Ctrl+Shift+Alt+H | "Hide until…" picker for the line (`hide-picker`), the panel's choices. |
 | Esc (panel open) | Close the panel, focus returns to the line. |
 
@@ -273,7 +273,7 @@ time, in the same place (the page keeps a timer to the soonest one; offline too)
 hidden on the others. The focus moves to the line taking its place.
 
 **Hide by hand** (bacuy-x's snooze; confirmed 2026-11-17). Panel → *Ocultar*: quick choices
-(3 horas, mañana 8:00, lunes 8:00 — never today —, en un mes, same day clamped), a date and
+(3 horas, mañana 6:00, lunes 6:00 — never today —, en un mes, same day clamped), a date and
 time (`datetime-local`, must be in the future), or *Hasta que la muestre*. A date sets
 `hiddenUntil` (and `isHidden = false`); "until shown" sets `isHidden = true` and clears
 `hiddenUntil`. A line is hidden when `isHidden` or `hiddenUntil` is in the future
@@ -292,20 +292,27 @@ on the page that starts waiting **stays in view until the page is left** (never 
 mid-edit) and, on leaving the line or closing the panel, a toast (`expiration-waiting`) says
 when it will show up, with a link to Vencimientos (once per date + lead days).
 
+**Hide time** (confirmed 2026-12-02; was a fixed 8:00): the day-based choices (fast hide,
+mañana, lunes, en un mes) end at the user's **hide time**, Settings → "Hora de «ocultar hasta
+mañana»", **06:00** by default, any time from 03:00 to 12:00 (earlier would clash with the
+03:00 day start). Synced to every device (model `Setting`, key `hideTime`,
+`docs/03-data-schema.md`). The labels show it ("Mañana 6:00"). Lines already hidden keep their
+time; only new hides use a changed one. Below, "6:00" stands for the hide time.
+
 **Fast hide** (confirmed 2026-11-18), without opening the panel:
 - **Swipe the line right** (touch and pen; a mouse drag still selects text). The line follows
   the finger over a strip: past ~30 % of its width (min 64 px) it reads "Ocultar hasta Mañana
-  8:00" and releasing hides it until then; past ~62 % (min 160 px) it reads "Elegir hasta
+  6:00" and releasing hides it until then; past ~62 % (min 160 px) it reads "Elegir hasta
   cuándo…" and releasing opens the picker. Released earlier, it slides back. Only a clearly
   sideways move to the right starts it (`services/editor/swipe.ts`); vertical moves scroll as
   usual (`touch-action: pan-y`), the drag handle never starts one, and swiping left is unused.
 - **Ctrl+Shift+H** (from anywhere in the line) or the **☾ button** next to ⋯ (hover / focus;
-  not on touch screens, which swipe): until tomorrow 8:00. **Ctrl+Shift+Alt+H**: the picker.
+  not on touch screens, which swipe): until tomorrow 6:00. **Ctrl+Shift+Alt+H**: the picker.
 - The picker (`hide-picker`) is a bottom sheet on phones: the panel's choices (3 horas, mañana,
   lunes, en un mes, a date and time, until shown). Escape / Cancelar leaves the line as it was.
 - Same result and toast (with *Deshacer*) as hiding from the panel. On an attitude or skill it
   postpones the review without changing its step.
-- **Before 03:00** the night still belongs to the day before: "mañana 8:00" is this morning
+- **Before 03:00** the night still belongs to the day before: "mañana 6:00" is this morning
   (also in the panel; "lunes" on a Monday before 03:00 is this morning too).
 
 Shared rules:
@@ -442,7 +449,7 @@ the day before: 2026-11-20 02:00 is part of 2026-11-19. Used wherever a *day* ma
 | `@hoy`, `@mañana`, weekdays, `@d/m` | `@hoy` = the 19th, `@mañana` = the 20th |
 | Days left, "vence hoy", overdue (badge, Vencimientos, Priority) | counted from the 19th |
 | Done for this time without a cron (`nextShowAt`) | back at **03:00** of the next day (not 00:00); ticked at 01:30 → back at 03:00 that night |
-| Spaced review (`reviewDueAt`), hide presets (mañana / lunes / en un mes 8:00) | from the 19th |
+| Spaced review (`reviewDueAt`), hide presets (mañana / lunes / en un mes, at the hide time) | from the 19th |
 | Expiration window (§4) | opens at 03:00 |
 | Completed page grouping ("Hoy", "Ayer", days) | done at 01:00 → under the 19th |
 
@@ -451,9 +458,9 @@ Exact times are moments and do not use it: a cron, "hide until 21:30", "in 3 hou
 **Time zones.**
 - **Moments** (`editedAt`, `completedAt`, `hiddenUntil`, `updatedAt`) are UTC instants: the same
   moment everywhere; sync and "last edit wins" do not depend on the zone.
-- **Clock times** (cron schedules, 8:00 / 03:00 rules) are the device's local time: travelling,
-  a 20:00 habit fires at 20:00 where you are. A line already hidden until a moment keeps that
-  moment (hidden in Bogotá "until 8:00" → 14:00 in Madrid).
+- **Clock times** (cron schedules, the hide time, the 03:00 rule) are the device's local time:
+  travelling, a 20:00 habit fires at 20:00 where you are. A line already hidden until a moment
+  keeps that moment (hidden in Bogotá "until 6:00" → 12:00 in Madrid).
 - **Calendar dates** (`deadline`, `eventDate`, `expirationDate`) are UTC midnight (§2.3): the same
   day in every zone, and the re-derive after a pull gives the same value on every device (before,
   each zone wrote its own local midnight and two devices in different zones rewrote it back and

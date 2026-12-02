@@ -1,6 +1,7 @@
 import { CronExpressionParser } from "cron-parser";
 import { DAY_START_HOUR, addDays, dayStartAt, logicalToday } from "@/lib/day";
 import type { ActivityRow } from "@/lib/db/types";
+import type { HideTime } from "@/services/settings/hideTime";
 
 /**
  * "Done for this time" (docs/05-line-mapping.md §4): ticking a repetitive task or a habit day
@@ -52,15 +53,14 @@ export function isHiddenNow(row: Pick<ActivityRow, "hiddenUntil" | "isHidden">, 
 /** Quick choices of "Hide until…" (docs/05-line-mapping.md §5). */
 export type HidePreset = "later" | "tomorrow" | "monday" | "nextMonth";
 export const HIDE_PRESETS: readonly HidePreset[] = ["later", "tomorrow", "monday", "nextMonth"];
-/** Hour (local) the day-based choices end at. */
-export const HIDE_MORNING_HOUR = 8;
 /**
- * The day-based choices count from the app's day (lib/day): at 00:30, "tomorrow 8:00" is this
- * morning, and "Monday" on a Monday at 01:00 is this morning too.
+ * The day-based choices end at the user's hide time (`at`, Settings, 06:00 by default:
+ * services/settings/hideTime) and count from the app's day (lib/day): at 00:30, "tomorrow
+ * 6:00" is this morning, and "Monday" on a Monday at 01:00 is this morning too.
  */
 export const HIDE_DAY_STARTS_HOUR = DAY_START_HOUR;
 
-export function hidePresetAt(preset: HidePreset, now: Date): Date {
+export function hidePresetAt(preset: HidePreset, now: Date, at: HideTime): Date {
   const day = logicalToday(now);
   const y = day.getFullYear();
   const m = day.getMonth();
@@ -69,14 +69,14 @@ export function hidePresetAt(preset: HidePreset, now: Date): Date {
     case "later":
       return new Date(now.getTime() + 3 * 3_600_000);
     case "tomorrow":
-      return new Date(y, m, d + 1, HIDE_MORNING_HOUR);
+      return new Date(y, m, d + 1, at.hour, at.minute);
     case "monday": {
       const days = ((8 - day.getDay()) % 7) || 7; // the next Monday, never today
-      return new Date(y, m, d + days, HIDE_MORNING_HOUR);
+      return new Date(y, m, d + days, at.hour, at.minute);
     }
     case "nextMonth": {
       const lastDay = new Date(y, m + 2, 0).getDate();
-      return new Date(y, m + 1, Math.min(d, lastDay), HIDE_MORNING_HOUR);
+      return new Date(y, m + 1, Math.min(d, lastDay), at.hour, at.minute);
     }
   }
 }

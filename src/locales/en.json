@@ -190,6 +190,9 @@
     "signOutAnyway": "Sign out and lose them",
     "cancel": "Cancel",
     "signingOut": "Signing out…",
+    "hideTime": "Time for “hide until tomorrow”",
+    "hideTimeHint": "A line you hide by swiping it (or with Ctrl+Shift+H or the moon) comes back to the page the next day at this time. It is also the time of “Monday” and “In a month”. Between 3:00 and 12:00; synced to your other devices.",
+    "hideTimeInvalid": "Pick a time between 3:00 and 12:00.",
     "gratitude": "Gratitude journal",
     "gratitudeHint": "Adds a gratitude line at the top of the page on this schedule. This setting is for this browser.",
     "gratitudeEnabled": "Create entries automatically",
@@ -268,7 +271,7 @@
     "moment": "Moment",
     "paused": "Paused",
     "more": "Details of line {{n}}",
-    "hideQuick": "Hide until tomorrow 8:00 (line {{n}}) · Ctrl+Shift+H"
+    "hideQuick": "Hide until tomorrow {{time}} (line {{n}}) · Ctrl+Shift+H"
   },
   "panel": {
     "title": "Line details",
@@ -416,8 +419,8 @@
     "title": "Hide",
     "presets": {
       "later": "3 hours",
-      "tomorrow": "Tomorrow 8:00",
-      "monday": "Monday 8:00",
+      "tomorrow": "Tomorrow {{time}}",
+      "monday": "Monday {{time}}",
       "nextMonth": "In a month"
     },
     "custom": "Until",
@@ -604,8 +607,8 @@
       "altArrows": "Move the line",
       "ctrlEnter": "Mark as done",
       "ctrlDot": "Open the line's panel",
-      "ctrlShiftH": "Hide until tomorrow 8:00 (with Alt: choose until when)",
-      "swipe": "On a phone: swipe the line right to hide it until tomorrow 8:00; swipe further to choose until when",
+      "ctrlShiftH": "Hide until tomorrow {{time}} (with Alt: choose until when)",
+      "swipe": "On a phone: swipe the line right to hide it until tomorrow {{time}}; swipe further to choose until when",
       "tab": "Accept the suggestion",
       "escape": "Close suggestions or the panel"
     },
@@ -616,7 +619,7 @@
         "It is born when you type it, as a draft. With its first flag it becomes active; remove them all and it is a draft again.",
         "The page shows drafts, active and paused lines that are not hidden. Priority shows only active lines (with a flag) that are not hidden.",
         "Pausing (in the panel) keeps it on the page in italics, without a box and out of Priority, until you reactivate it.",
-        "Hiding takes it off the page until a date and time, or until you show it; it is listed on Hidden. Fastest: swiping it right (or Ctrl+Shift+H, or the moon next to ⋯) hides it until tomorrow 8:00; swiping further lets you choose. Before 3:00, “tomorrow 8:00” means this morning.",
+        "Hiding takes it off the page until a date and time, or until you show it; it is listed on Hidden. Fastest: swiping it right (or Ctrl+Shift+H, or the moon next to ⋯) hides it until tomorrow {{time}}; swiping further lets you choose. Before 3:00, “tomorrow {{time}}” means this morning.",
         "Completing moves it to Completed (gratitude, to the Journal). Reactivating it brings it back to the page.",
         "Archiving keeps it off the page, in Archived, without completing it. Restoring puts it at the end of the page.",
         "Deleting it (in the panel, or Backspace on an empty line) removes it on all your devices. If it had text, a notice lets you undo it for a few seconds.",

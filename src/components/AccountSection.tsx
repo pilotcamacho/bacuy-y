@@ -5,6 +5,7 @@ import { signOut, useAuth } from "@/hooks/useAuth";
 import { pendingChanges, wipeLocalData } from "@/services/session";
 import { stopSync, syncNow } from "@/services/sync";
 import { resetFlagStore } from "@/stores/flagStore";
+import { resetSettingsStore } from "@/stores/settingsStore";
 import { resetPageStore, usePageStore } from "@/stores/pageStore";
 import { resetSyncStore } from "@/stores/syncStore";
 
@@ -61,6 +62,7 @@ function SignOut() {
       await wipeLocalData();
       resetPageStore();
       resetFlagStore();
+      resetSettingsStore();
       resetSyncStore();
       await signOut().catch((e) => console.error("[bacuyy] sign out", e));
     } finally {

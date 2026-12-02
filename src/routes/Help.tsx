@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import { useHideTime } from "@/hooks/useHideTime";
 import { FREQUENCY_KEYWORDS, TYPE_KEYWORDS, type ActivityType, type MarkLocale } from "@/services/marks";
 
 /**
@@ -64,6 +65,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export function Help() {
   const { t, i18n } = useTranslation();
+  const hideTime = useHideTime().label;
   const { hash } = useLocation();
   const locale: MarkLocale = i18n.resolvedLanguage?.startsWith("en") ? "en" : "es";
 
@@ -191,7 +193,7 @@ export function Help() {
 
       <Section id="lifecycle" title={t("help.lifecycle.title")}>
         <ul className="list-disc space-y-1.5 ps-5" data-testid="help-lifecycle">
-          {(t("help.lifecycle.items", { returnObjects: true }) as string[]).map((item) => (
+          {(t("help.lifecycle.items", { returnObjects: true, time: hideTime }) as string[]).map((item) => (
             <li key={item}>{item}</li>
           ))}
         </ul>
@@ -227,7 +229,7 @@ export function Help() {
                   </kbd>
                 ))}
               </dt>
-              <dd className="mb-1 sm:mb-0">{t(`help.keys.${text}`)}</dd>
+              <dd className="mb-1 sm:mb-0">{t(`help.keys.${text}`, { time: hideTime })}</dd>
             </div>
           ))}
         </dl>

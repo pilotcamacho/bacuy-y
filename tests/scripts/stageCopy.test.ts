@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activityFlagId, flagId, gratitudeId, legacyGratitudeId } from "@/lib/ids";
+import { activityFlagId, flagId, gratitudeId, legacyGratitudeId, settingId } from "@/lib/ids";
 import { defaultFlagRows } from "@/services/flags/defaults";
 import { gratitudeKeyOf, remapSnapshot, type Row, type Snapshot } from "../../scripts/stage-copy/remap";
 
@@ -32,6 +32,7 @@ function prodSnapshot(): Snapshot {
       { id: "odd-link", activityId: "typed-line", flagId: personal, owner: PROD },
     ] as Row[],
     Feedback: [{ id: "fb", activityId: auto, rating: 5, owner: PROD }] as Row[],
+    Setting: [{ id: settingId(PROD, "hideTime"), key: "hideTime", value: "06:30", owner: PROD }] as Row[],
   };
 }
 
@@ -74,6 +75,12 @@ describe("PROD → STAGE copy", () => {
       { id: "odd-link", activityId: "typed-line", flagId: personal, owner: STAGE },
     ]);
     expect(snapshot.Feedback).toEqual([{ id: "fb", activityId: auto, rating: 5, owner: STAGE }]);
+  });
+
+  it("settings move to the STAGE account's ids (one row per user and key)", () => {
+    const { snapshot, changed } = remapSnapshot(prodSnapshot(), PROD, STAGE);
+    expect(snapshot.Setting).toEqual([{ id: settingId(STAGE, "hideTime"), key: "hideTime", value: "06:30", owner: STAGE }]);
+    expect(changed.get(settingId(PROD, "hideTime"))).toBe(settingId(STAGE, "hideTime"));
   });
 
   it("never changes the PROD rows it was given", () => {

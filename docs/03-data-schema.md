@@ -18,11 +18,12 @@ from bacuy-x) a note in `docs/notes.md`.
 | `Flag` | yes, **+ `editedAt`, `deletedAt`** | yes | |
 | `ActivityFlag` | yes, **+ `editedAt`, `deletedAt`** | yes (through `#flag` marks) | deterministic id |
 | `Feedback` | yes, **+ `editedAt`, `deletedAt`** | yes | |
+| `Setting` | **new** (bacuy-y only, 2026-12-02) | Settings | the user's synced preferences, one row per key; deterministic id |
 | `ActiveTime`, `FlagDailyStat` | no | no | add with the timer feature |
 | `EnvironmentState`, `KnownPlace` | no | no | add with location |
 | `suggestActivity` (AI query) | no | no | |
 | `createFlagValidated`, `updateFlagValidated` (Lambda) | **no** | — | replaced by client validation + `upsertFlag` |
-| `upsertActivity`, `upsertFlag`, `upsertActivityFlag`, `upsertFeedback` | **new** | — | last-edit-wins writes (see `02-backend-architecture.md`) |
+| `upsertActivity`, `upsertFlag`, `upsertActivityFlag`, `upsertFeedback`, `upsertSetting` | **new** | — | last-edit-wins writes (see `02-backend-architecture.md`) |
 
 Because `ActiveTime` is not in the v1 schema, `Activity.activeTimes` (hasMany) is left out until
 the timer is ported. That is the only relation removed.
@@ -153,6 +154,26 @@ Feedback: a.model({
 .secondaryIndexes((index) => [index("activityId")])
 ```
 
+### Setting (bacuy-y only)
+
+The user's preferences that follow them to every device (device-only ones, such as language,
+theme and the gratitude schedule, stay in `localStorage`). One row per user and key, synced like
+every row (last edit wins).
+
+```ts
+Setting: a.model({
+  key:       a.string().required(),  // e.g. "hideTime"
+  value:     a.string(),             // format belongs to the key
+  editedAt:  a.datetime().required(),
+  deletedAt: a.datetime(),
+})
+.authorization((allow) => [allow.owner()])
+```
+
+| Key | Value | Default | Used by |
+|---|---|---|---|
+| `hideTime` | `"HH:mm"`, 03:00–12:00 (anything else → default) | `06:00` | the fast hide and the presets Mañana / Lunes / En un mes (`services/settings/hideTime.ts`, `05-line-mapping.md` §5) |
+
 ### Upsert mutations
 
 One per model. Arguments = every writable field of the model (including `id`, `editedAt`,
@@ -208,6 +229,7 @@ UUID v5 with the app namespace (`lib/ids.ts`, constant `BACUYY_NS`). The owner i
 | System flag | `` `${sub}:flag:${key}` `` (`key` = `personal`, `family`, `income`, `spiritual`, `health`, `errand`, `fun`, `income/salary`, `income/project`, `income/rent`) |
 | ActivityFlag | `` `${activityId}:${flagId}` `` |
 | Auto gratitude entry | `` `${sub}:gratitude:${cronWindowStart.toISOString()}` `` |
+| Setting | `` `${sub}:setting:${key}` `` |
 
 Two devices that create the same row offline produce the same id, so they converge to one row
 (last edit wins) instead of duplicates. Re-adding a removed `#flag` revives the same
@@ -253,7 +275,7 @@ add an explicit `owner` field with an index `owner` + `updatedAt` and query it i
 
 ---
 
-## 7. IndexedDB layout (`bacuyy`, version 1)
+## 7. IndexedDB layout (`bacuyy`, version 2)
 
 | Store | keyPath | Indexes |
 |---|---|---|
@@ -261,6 +283,7 @@ add an explicit `owner` field with an index `owner` + `updatedAt` and query it i
 | `flags` | `id` | `dirty`, `parentId` |
 | `activityFlags` | `id` | `dirty`, `activityId`, `flagId` |
 | `feedbacks` | `id` | `dirty`, `activityId` |
+| `settings` | `id` | `dirty` (added in version 2, 2026-12-02) |
 | `sync_meta` | (key) | — |
 
 `sync_meta` keys: `lastPulledAt:<Model>`, `ownerSub`, `clockOffsetMs`, `lastSyncOkAt`.

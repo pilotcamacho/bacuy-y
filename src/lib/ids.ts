@@ -40,3 +40,8 @@ export function gratitudeId(ownerSub: string, windowStart: Date): string {
 export function legacyGratitudeId(ownerSub: string, windowStart: Date): string {
   return uuidv5(`${ownerSub}:gratitude:${windowStart.toISOString()}`, BACUYY_NS);
 }
+
+/** The user's synced preference `key` (model `Setting`): one row per user and key. */
+export function settingId(ownerSub: string, key: string): string {
+  return uuidv5(`${ownerSub}:setting:${key}`, BACUYY_NS);
+}

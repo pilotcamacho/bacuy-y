@@ -16,6 +16,7 @@ export class FakeServer {
     Flag: new Map(),
     ActivityFlag: new Map(),
     Feedback: new Map(),
+    Setting: new Map(),
   };
   pageSize = 100;
   listCalls = 0;

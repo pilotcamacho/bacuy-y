@@ -8,6 +8,7 @@ import { a, defineData, type ClientSchema } from "@aws-amplify/backend";
  *   - every synced model: `editedAt` (last local edit, decides "last edit wins") and
  *     `deletedAt` (soft delete / tombstone);
  *   - Activity: `position` (fractional index, page order).
+ * bacuy-y only: `Setting`, the user's synced preferences (one row per key).
  * Left out until their features are ported: ActiveTime, FlagDailyStat, EnvironmentState,
  * KnownPlace, suggestActivity, createFlagValidated / updateFlagValidated.
  * See docs/03-data-schema.md. Keep src/lib/db in step with this file.
@@ -154,6 +155,21 @@ const schema = a.schema({
     index("flagId"),
   ]),
 
+  // ─── Setting (bacuy-y only, 2026-12-02) ─────────────────────────────────────────
+  // One row per user and preference, synced like every row (last edit wins). The id is
+  // `settingId(sub, key)` (src/lib/ids.ts), so two devices write the same row. `value` is a
+  // string whose format belongs to the key (e.g. `hideTime` = "06:00").
+
+  Setting: a.model({
+    key:   a.string().required(),
+    value: a.string(),
+
+    // bacuy-y sync
+    editedAt:  a.datetime().required(),
+    deletedAt: a.datetime(),
+  })
+  .authorization((allow) => [allow.owner()]),
+
   // ─── Upsert mutations: last edit wins (docs/02-backend-architecture.md §2) ─────
   // The app writes only through these, never through the generated create/update/delete.
   // Arguments = every writable field; owner / createdAt / updatedAt are set by the server.
@@ -164,11 +180,13 @@ const schema = a.schema({
   FlagRow:         a.customType({ ...flagFields(), ...serverFields() }),
   ActivityFlagRow: a.customType({ ...activityFlagFields(), ...serverFields() }),
   FeedbackRow:     a.customType({ ...feedbackFields(), ...serverFields() }),
+  SettingRow:      a.customType({ ...settingFields(), ...serverFields() }),
 
   UpsertActivityResult:     a.customType({ applied: a.boolean().required(), item: a.ref("ActivityRow") }),
   UpsertFlagResult:         a.customType({ applied: a.boolean().required(), item: a.ref("FlagRow") }),
   UpsertActivityFlagResult: a.customType({ applied: a.boolean().required(), item: a.ref("ActivityFlagRow") }),
   UpsertFeedbackResult:     a.customType({ applied: a.boolean().required(), item: a.ref("FeedbackRow") }),
+  UpsertSettingResult:      a.customType({ applied: a.boolean().required(), item: a.ref("SettingRow") }),
 
   upsertActivity: a.mutation()
     .arguments(activityFields())
@@ -193,6 +211,12 @@ const schema = a.schema({
     .returns(a.ref("UpsertFeedbackResult"))
     .authorization((allow) => [allow.authenticated()])
     .handler(upsertHandlers("Feedback")),
+
+  upsertSetting: a.mutation()
+    .arguments(settingFields())
+    .returns(a.ref("UpsertSettingResult"))
+    .authorization((allow) => [allow.authenticated()])
+    .handler(upsertHandlers("Setting")),
 });
 
 // ─── Upsert field lists (fresh builders on every call) ───────────────────────────
@@ -271,6 +295,16 @@ function feedbackFields() {
   };
 }
 
+function settingFields() {
+  return {
+    id:        a.id().required(),
+    key:       a.string().required(),
+    value:     a.string(),
+    editedAt:  a.datetime().required(),
+    deletedAt: a.datetime(),
+  };
+}
+
 /** Set by the resolver, returned with every row. */
 function serverFields() {
   return {
@@ -281,7 +315,7 @@ function serverFields() {
 }
 
 /** The two-step JS pipeline shared by every upsert, bound to the model's own table. */
-function upsertHandlers(model: "Activity" | "Flag" | "ActivityFlag" | "Feedback") {
+function upsertHandlers(model: "Activity" | "Flag" | "ActivityFlag" | "Feedback" | "Setting") {
   return [
     a.handler.custom({ dataSource: a.ref(model), entry: "./upsert.js" }),
     a.handler.custom({ dataSource: a.ref(model), entry: "./upsertResult.js" }),

@@ -67,6 +67,7 @@ When bacuy-x changes a copied model, port the change here too (schema + IndexedD
 | `Flag` | Hierarchical category with a `weight` (siblings sum to 100), as in bacuy-x. System defaults per user: 7 roots + 3 children of `income` (see `docs/03-data-schema.md`). |
 | `ActivityFlag` | Join row Activity ↔ Flag. Derived from the line's `#flag` marks. |
 | `Feedback` | Rating, emotion and notes logged on an activity (usually when it is ticked done). |
+| `Setting` | bacuy-y only: one of the user's synced preferences (`key` + `value`, one row per key, deterministic id), e.g. `hideTime`. Device-only preferences stay in `lib/kv`. |
 
 v1 has **one page per user**: all of the user's non-deleted, non-archived activities sorted by
 `position`. The full mapping between text and data is in `docs/05-line-mapping.md`.
@@ -90,15 +91,16 @@ v1 has **one page per user**: all of the user's non-deleted, non-archived activi
 3. **IDs are created on the device** (`crypto.randomUUID()`), so a row created offline keeps the
    same `id` locally and in DynamoDB. Rows that two devices could create independently use
    **deterministic ids** (UUID v5): default flags, `ActivityFlag` pairs, auto-created gratitude
-   entries. That way both devices create the same row instead of a duplicate.
+   entries, `Setting` rows. That way both devices create the same row instead of a duplicate.
 4. **Ordering uses fractional indexes** (`fractional-indexing`). Inserting between A and B gives
    `generateKeyBetween(A.position, B.position)`. Dragging or Alt+↑/↓ changes only the moved row.
 5. **Editing behavior:**
    - *Enter* in the middle of a line splits it: the current activity keeps the text before the
      cursor, and a new activity (type `ACTION`, status `DRAFT`) gets the text after it.
    - **Fast hide:** swiping a line right (touch), Ctrl+Shift+H or its ☾ button hides it until
-     tomorrow 8:00 (this morning before 03:00); a longer swipe or Ctrl+Shift+Alt+H opens a
-     "hide until…" picker. Swiping left does nothing.
+     tomorrow at the user's **hide time** (Settings, 06:00 by default, 03:00–12:00, synced; this
+     morning before 03:00); a longer swipe or Ctrl+Shift+Alt+H opens a "hide until…" picker,
+     whose Mañana / Lunes / En un mes use the same time. Swiping left does nothing.
    - A **"+ Añadir renglón"** button under the page adds an empty line at the end and focuses
      it (or focuses the last line if it is already empty).
    - *Enter* at the end of a line inserts an empty line below and focuses it. *Enter* at the
@@ -151,7 +153,7 @@ The core of the app.
 ### Local storage
 
 IndexedDB through `idb`, database `bacuyy`, versioned upgrades. One object store per synced model:
-`activities`, `flags`, `activityFlags`, `feedbacks`. Each row mirrors its Amplify model field for
+`activities`, `flags`, `activityFlags`, `feedbacks`, `settings` (version 2). Each row mirrors its Amplify model field for
 field, plus the local-only field `dirty` (has local changes not yet pushed). Indexes: `dirty` on
 every store, plus `position` (activities), `activityId` and `flagId` (activityFlags), `activityId`
 (feedbacks), `parentId` (flags).
@@ -167,7 +169,7 @@ directly. Its contract tests run against `fake-indexeddb`.
 1. Pick every dirty row of every model, oldest `editedAt` first. Parents before children:
    flags → activities → activityFlags → feedbacks.
 2. For each row, call that model's custom mutation (`upsertActivity`, `upsertFlag`,
-   `upsertActivityFlag`, `upsertFeedback`). They all share one two-step AppSync **JS pipeline
+   `upsertActivityFlag`, `upsertFeedback`, `upsertSetting`). They all share one two-step AppSync **JS pipeline
    resolver** (`amplify/data/upsert.js` + `upsertResult.js`, no Lambda) that does one
    conditional DynamoDB write:
    - condition `attribute_not_exists(id) OR (owner = :owner AND editedAt < :editedAt)`, so the
@@ -283,7 +285,7 @@ DynamoDB tables) and its own URL, so nothing done in one touches the other:
   (`scripts/stage-copy.ts`). It reads PROD only and refuses any target but the `stage` branch's
   tables. It replaces that user's STAGE rows with a copy of the PROD ones: re-owned by the STAGE
   `sub`, with the sub-derived ids (system flags, auto-created gratitude entries, their
-  `ActivityFlag` ids) recomputed and every reference following (`scripts/stage-copy/remap.ts`).
+  `ActivityFlag` ids, `Setting` ids) recomputed and every reference following (`scripts/stage-copy/remap.ts`).
   The user needs an account in both environments (same email). Afterwards every STAGE device signs
   out and in again, to drop its local copy.
 
@@ -412,7 +414,7 @@ These adapt the expo-amplify-kit conventions to a web-only app.
   `panel-review`, `panel-review-next`,
   `hidden-show-<index>`, `expirations-list`, `expiration-item-<index>`, `expiration-where-<index>`,
   `expiration-renew-<index>`, `expiration-more-<index>`, `expirations-search`, `expiration-waiting`, `hidden-search`, `gratitude-memory`, `gratitude-memory-text`, `groceries-bought`, `grocery-bought-<index>`,
-  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `env-stripe`, `env-badge`, `line-tabs`, `completed-toast`, `completed-list`,
+  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `env-stripe`, `env-badge`, `settings-hide-time`, `line-tabs`, `completed-toast`, `completed-list`,
   `completed-item-<index>`, `completed-reopen-<index>`, `completed-more-<index>`, `completed-delete-<index>`,
   `completed-delete-confirm-<index>`, `completed-show-more`).
 - **Packages:** `npm install <pkg>`. Pin exact versions for `aws-amplify` and `@aws-amplify/backend`.

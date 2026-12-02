@@ -77,15 +77,19 @@ async function rowsOf(table: string, owner: string): Promise<Row[]> {
   const rows: Row[] = [];
   let ExclusiveStartKey: Record<string, unknown> | undefined;
   do {
-    const page = await ddb.send(
-      new ScanCommand({
-        TableName: table,
-        FilterExpression: "#o = :o",
-        ExpressionAttributeNames: { "#o": "owner" },
-        ExpressionAttributeValues: { ":o": owner },
-        ExclusiveStartKey,
-      }),
-    );
+    const scan = new ScanCommand({
+      TableName: table,
+      FilterExpression: "#o = :o",
+      ExpressionAttributeNames: { "#o": "owner" },
+      ExpressionAttributeValues: { ":o": owner },
+      ExclusiveStartKey,
+    });
+    // A model newer than that environment's deploy (e.g. Setting before it reached PROD) has
+    // no table yet: no rows.
+    const page = await ddb.send(scan).catch((e: unknown) => {
+      if ((e as { name?: string }).name === "ResourceNotFoundException") return { Items: [], LastEvaluatedKey: undefined };
+      throw e;
+    });
     rows.push(...((page.Items ?? []) as Row[]));
     ExclusiveStartKey = page.LastEvaluatedKey;
   } while (ExclusiveStartKey);
@@ -93,10 +97,8 @@ async function rowsOf(table: string, owner: string): Promise<Row[]> {
 }
 
 async function snapshotOf(env: Env, owner: string): Promise<Snapshot> {
-  const [Activity, Flag, ActivityFlag, Feedback] = await Promise.all(
-    (["Activity", "Flag", "ActivityFlag", "Feedback"] as const).map((m) => rowsOf(env.table(m), owner)),
-  );
-  return { Activity: Activity!, Flag: Flag!, ActivityFlag: ActivityFlag!, Feedback: Feedback! };
+  const [Activity, Flag, ActivityFlag, Feedback, Setting] = await Promise.all(MODELS.map((m) => rowsOf(env.table(m), owner)));
+  return { Activity: Activity!, Flag: Flag!, ActivityFlag: ActivityFlag!, Feedback: Feedback!, Setting: Setting! };
 }
 
 type Request = { PutRequest: { Item: Row } } | { DeleteRequest: { Key: { id: string } } };

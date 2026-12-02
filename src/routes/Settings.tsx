@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AccountSection } from "@/components/AccountSection";
 import { GratitudeSettings } from "@/components/GratitudeSettings";
+import { HideTimeSettings } from "@/components/HideTimeSettings";
 import { InstallSection } from "@/components/InstallSection";
 import { THEME_MODES, useTheme, type ThemeMode } from "@/hooks/useTheme";
 import { SUPPORTED_LOCALES, getLocaleOverride, isLocale, setLocaleOverride } from "@/lib/i18n";
@@ -62,6 +63,8 @@ export function Settings() {
           ))}
         </select>
       </div>
+
+      <HideTimeSettings />
 
       <GratitudeSettings />
 

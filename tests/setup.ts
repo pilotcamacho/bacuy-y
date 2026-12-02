@@ -2,6 +2,7 @@ import "@testing-library/jest-dom/vitest";
 import "fake-indexeddb/auto";
 import { cleanup } from "@testing-library/react";
 import { afterEach } from "vitest";
+import { resetSettingsStore } from "@/stores/settingsStore";
 
 // Integration tests run in the node environment: no window, no localStorage.
 const isBrowser = typeof window !== "undefined";
@@ -22,6 +23,7 @@ if (isBrowser && !window.matchMedia) {
 }
 
 afterEach(() => {
+  resetSettingsStore(); // synced preferences back to their defaults (hide time 06:00)
   if (!isBrowser) return;
   cleanup();
   localStorage.clear();
