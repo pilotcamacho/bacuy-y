@@ -131,6 +131,8 @@
     "email": "Email",
     "password": "Password",
     "newPassword": "New password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "code": "Verification code",
     "passwordHint": "At least 8 characters, with upper and lower case, a number and a symbol.",
     "offlineFirstSignIn": "You are offline. The first sign-in needs a connection; after that the app works without one.",

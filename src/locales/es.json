@@ -131,6 +131,8 @@
     "email": "Correo electrónico",
     "password": "Contraseña",
     "newPassword": "Contraseña nueva",
+    "showPassword": "Mostrar contraseña",
+    "hidePassword": "Ocultar contraseña",
     "code": "Código de verificación",
     "passwordHint": "Mínimo 8 caracteres, con mayúscula, minúscula, número y símbolo.",
     "offlineFirstSignIn": "Sin conexión. La primera vez necesitas conexión para iniciar sesión; después la app funciona sin ella.",

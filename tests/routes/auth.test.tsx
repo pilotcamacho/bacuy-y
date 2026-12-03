@@ -60,6 +60,21 @@ describe("auth screens", () => {
     expect(router.state.location.pathname).toBe("/settings");
   });
 
+  it("the eye shows and hides the password, and the typed value is kept", async () => {
+    renderAt("/auth/sign-in");
+    const input = await screen.findByLabelText("Contraseña");
+    await userEvent.type(input, "Secret-123");
+    expect(input).toHaveAttribute("type", "password");
+    await userEvent.click(screen.getByRole("button", { name: "Mostrar contraseña" }));
+    expect(input).toHaveAttribute("type", "text");
+    expect(input).toHaveValue("Secret-123");
+    const toggle = screen.getByRole("button", { name: "Ocultar contraseña" });
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(toggle);
+    expect(input).toHaveAttribute("type", "password");
+    expect(screen.queryByTestId("password-toggle")).toHaveAttribute("type", "button"); // never submits
+  });
+
   it("shows a translated error for wrong credentials", async () => {
     renderAt("/auth/sign-in");
     m.signIn.mockRejectedValue(named("NotAuthorizedException"));

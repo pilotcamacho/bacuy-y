@@ -414,7 +414,7 @@ These adapt the expo-amplify-kit conventions to a web-only app.
   `panel-review`, `panel-review-next`,
   `hidden-show-<index>`, `expirations-list`, `expiration-item-<index>`, `expiration-where-<index>`,
   `expiration-renew-<index>`, `expiration-more-<index>`, `expirations-search`, `expiration-waiting`, `hidden-search`, `gratitude-memory`, `gratitude-memory-text`, `groceries-bought`, `grocery-bought-<index>`,
-  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `env-stripe`, `env-badge`, `settings-hide-time`, `line-tabs`, `completed-toast`, `completed-list`,
+  `grocery-again-<index>`, `grocery-more-<index>`, `groceries-search`, `groceries-search-empty`, `moved-to-groceries`, `hidden-search-count`, `hidden-search-empty`, `update-prompt`, `install-section`, `env-stripe`, `env-badge`, `settings-hide-time`, `password-toggle`, `line-tabs`, `completed-toast`, `completed-list`,
   `completed-item-<index>`, `completed-reopen-<index>`, `completed-more-<index>`, `completed-delete-<index>`,
   `completed-delete-confirm-<index>`, `completed-show-more`).
 - **Packages:** `npm install <pkg>`. Pin exact versions for `aws-amplify` and `@aws-amplify/backend`.

@@ -17,3 +17,9 @@ body,
     font-size: max(16px, 1em) !important;
   }
 }
+
+/* Edge draws its own reveal eye in password fields; the auth forms have their own toggle. */
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}
