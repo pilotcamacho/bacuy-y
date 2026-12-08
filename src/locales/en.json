@@ -23,6 +23,7 @@
     "placeholder": "Type here…",
     "loadError": "The lines saved in this browser could not be loaded.",
     "lineMerged": "Line joined to the one above",
+    "movedToTop": "Line moved to the top",
     "undo": "Undo",
     "dnd": {
       "instructions": "To move a line, press space or Enter, use the up and down arrows, then press space or Enter again to drop it. Escape cancels.",
@@ -273,7 +274,9 @@
     "moment": "Moment",
     "paused": "Paused",
     "more": "Details of line {{n}}",
-    "hideQuick": "Hide until tomorrow {{time}} (line {{n}}) · Ctrl+Shift+H"
+    "hideQuick": "Hide until tomorrow {{time}} (line {{n}}) · Ctrl+Shift+H",
+    "toTop": "Move to the top (line {{n}}) · Alt+Home",
+    "swipeTop": "Move to the top"
   },
   "panel": {
     "title": "Line details",
@@ -607,10 +610,12 @@
       "backspace": "At the start: join with the line above",
       "arrows": "Go to the line above or below",
       "altArrows": "Move the line",
+      "altHome": "Move the line to the top (also the ⤒ button)",
       "ctrlEnter": "Mark as done",
       "ctrlDot": "Open the line's panel",
       "ctrlShiftH": "Hide until tomorrow {{time}} (with Alt: choose until when)",
       "swipe": "On a phone: swipe the line right to hide it until tomorrow {{time}}; swipe further to choose until when",
+      "swipeLeft": "On a phone: swipe the line left to move it to the top",
       "tab": "Accept the suggestion",
       "escape": "Close suggestions or the panel"
     },

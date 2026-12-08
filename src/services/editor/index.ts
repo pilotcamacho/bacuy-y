@@ -212,6 +212,17 @@ export function moveLine(lines: EditorLine[], from: number, to: number): EditRes
   return result(without, [moved], null);
 }
 
+/**
+ * "Move to the top": a position before every other row of the user's page (`others`: the
+ * positions of every live row, hidden and filtered-out ones included), so the line is first
+ * on the page whatever is shown now. Only the moved row changes.
+ */
+export function positionAtTop(others: string[]): string {
+  let first: string | null = null;
+  for (const p of others) if (first === null || p < first) first = p;
+  return generateKeyBetween(null, first);
+}
+
 /** Replaces the text of one line (typing). */
 export function setText(lines: EditorLine[], index: number, rawInput: string): EditResult {
   const line = lines[index];

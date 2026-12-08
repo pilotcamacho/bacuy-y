@@ -38,10 +38,12 @@ const KEYS: { keys: string[]; text: string }[] = [
   { keys: ["⌫"], text: "backspace" },
   { keys: ["↑", "↓"], text: "arrows" },
   { keys: ["Alt+↑", "Alt+↓"], text: "altArrows" },
+  { keys: ["Alt+Home"], text: "altHome" },
   { keys: ["Ctrl+Enter"], text: "ctrlEnter" },
   { keys: ["Ctrl+."], text: "ctrlDot" },
   { keys: ["Ctrl+Shift+H"], text: "ctrlShiftH" },
   { keys: ["→"], text: "swipe" },
+  { keys: ["←"], text: "swipeLeft" },
   { keys: ["Tab"], text: "tab" },
   { keys: ["Esc"], text: "escape" },
 ];

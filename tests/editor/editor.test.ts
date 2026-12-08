@@ -8,6 +8,7 @@ import {
   moveLine,
   pasteText,
   positionAfter,
+  positionAtTop,
   setText,
   splitLine,
   type EditorLine,
@@ -45,6 +46,14 @@ describe("positions", () => {
     const lines = [L("a", "", "a0"), L("b", "", "a0"), L("c", "", "a1")];
     const p = positionAfter(lines, 0);
     expect(p > "a0" && p < "a1").toBe(true);
+  });
+});
+
+describe("positionAtTop (move to the top)", () => {
+  it("is before every other position, in any order; an empty page still gets one", () => {
+    const top = positionAtTop(["a3", "a0", "a1"]);
+    expect(top < "a0").toBe(true);
+    expect(positionAtTop([])).toBeTruthy();
   });
 });
 

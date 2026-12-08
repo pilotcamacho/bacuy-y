@@ -12,6 +12,7 @@ import {
   mergeUp,
   moveLine,
   pasteText,
+  positionAtTop,
   splitLine,
   type EditResult,
   type EditorLine,
@@ -83,14 +84,14 @@ export interface Notice {
    * "review": the "how did it go?" question of an attitude or skill. "spacingOverride": a
    * `~frequency` was typed on one (spacing replaces it).
    */
-  kind: "habitFormed" | "hidden" | "completed" | "review" | "spacingOverride" | "expirationWaiting" | "movedToGroceries";
+  kind: "habitFormed" | "hidden" | "completed" | "review" | "spacingOverride" | "expirationWaiting" | "movedToGroceries" | "movedToTop";
   id: string;
   nonce: number;
   /** "hidden": when the line comes back (none: until shown again). "expirationWaiting": when its window opens. */
   until?: string;
   /** "hidden": hidden by hand from the panel (not a tick: nothing to rate). */
   manual?: boolean;
-  /** "hidden" / "completed": the row before the tick (for undo). */
+  /** "hidden" / "completed": the row before the tick (for undo). "movedToTop": the row before the move. */
   before?: Activity;
   /** "hidden" / "completed" after a review: its answer, and the feedback row it saved (undo removes it). */
   review?: { good: boolean; feedbackId: string };
@@ -131,6 +132,13 @@ interface PageState {
   paste(id: string, selStart: number, selEnd: number, text: string): Promise<void>;
   move(id: string, delta: number): Promise<void>;
   moveTo(id: string, toIndex: number): Promise<void>;
+  /**
+   * Swipe left / Alt+Home / the ⤒ button: the line goes before every other line of the page
+   * (a toast offers undo). False when it is already the first line shown.
+   */
+  moveToTop(id: string): Promise<boolean>;
+  /** Undo of moveToTop: the line goes back to its old place. */
+  undoMoveToTop(): Promise<void>;
   setFocus(id: string, offset: number): void;
   undoLast(): Promise<void>;
   dismissUndo(): void;
@@ -764,6 +772,26 @@ export const usePageStore = create<PageState>((set, get) => {
       const index = all.findIndex((l) => l.id === id);
       if (index < 0) return;
       await apply(moveLine(all, index, toIndex));
+    },
+
+    async moveToTop(id) {
+      const row = get().activities[id];
+      if (!row || row.deletedAt || lines()[0]?.id === id) return false;
+      const others = Object.values(get().activities)
+        .filter((a) => !a.deletedAt && a.id !== id)
+        .map((a) => a.position);
+      await get().updateFields(id, { position: positionAtTop(others) });
+      set({ notice: { kind: "movedToTop", id, before: row, nonce: ++nonce } });
+      return true;
+    },
+
+    async undoMoveToTop() {
+      const notice = get().notice;
+      if (notice?.kind !== "movedToTop" || !notice.before) return;
+      set({ notice: null });
+      const current = get().activities[notice.id];
+      if (!current || current.deletedAt) return;
+      await get().updateFields(notice.id, { position: notice.before.position });
     },
 
     setFocus(id, offset) {

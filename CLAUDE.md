@@ -100,7 +100,10 @@ v1 has **one page per user**: all of the user's non-deleted, non-archived activi
    - **Fast hide:** swiping a line right (touch), Ctrl+Shift+H or its ☾ button hides it until
      tomorrow at the user's **hide time** (Settings, 06:00 by default, 03:00–12:00, synced; this
      morning before 03:00); a longer swipe or Ctrl+Shift+Alt+H opens a "hide until…" picker,
-     whose Mañana / Lunes / En un mes use the same time. Swiping left does nothing.
+     whose Mañana / Lunes / En un mes use the same time.
+   - **Move to the top:** swiping a line left (touch), Alt+Home or its ⤒ button (next to ☾)
+     puts it before every other line of the page (hidden ones included); only that row's
+     `position` changes, and a toast offers undo.
    - A **"+ Añadir renglón"** button under the page adds an empty line at the end and focuses
      it (or focuses the last line if it is already empty).
    - *Enter* at the end of a line inserts an empty line below and focuses it. *Enter* at the
@@ -408,7 +411,7 @@ These adapt the expo-amplify-kit conventions to a web-only app.
   `archived-restore-<index>`, `archived-delete-<index>`, `hidden-toast`, `hidden-count`, `hidden-list`, `hidden-item-<index>`, `hidden-change-<index>`, `hidden-more-<index>`,
   `panel-hidden`, `panel-hide-preset-<later|tomorrow|monday|nextMonth>`, `panel-hide-custom`, `panel-hide-custom-apply`,
   `panel-hide-indefinite`, `flag-filter`, `flag-filter-toggle`, `flag-filter-option-<flagId|none>`,
-  `flag-filter-chip-<flagId|none>`, `flag-filter-clear`, `line-add`, `line-hide-<index>`, `line-swipe-<index>`,
+  `flag-filter-chip-<flagId|none>`, `flag-filter-clear`, `line-add`, `line-hide-<index>`, `line-top-<index>`, `moved-to-top`, `line-swipe-<index>`,
   `hide-picker`, `hide-picker-preset-<preset>`, `hide-picker-cancel`, `suggestions`, `suggestion-<index>`, `help`, `help-type-<TYPE>`, `panel-type-help`, `schedule-picker`, `schedule-day-<0-6>`,
   `schedule-monthday`, `schedule-time`, `review-prompt`, `review-good`, `review-bad`, `spacing-override`,
   `panel-review`, `panel-review-next`,

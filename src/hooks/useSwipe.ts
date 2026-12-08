@@ -10,7 +10,7 @@ interface Gesture {
 }
 
 /**
- * A line's swipe to the right (touch and pen; a mouse drag selects text as usual). The line
+ * A line's swipe, either way (touch and pen; a mouse drag selects text as usual). The line
  * follows the finger; on release, the stage it reached is reported. A vertical movement is a
  * scroll and is left to the browser (the row has `touch-action: pan-y`). Elements marked
  * `data-no-swipe` (the drag handle) never start one.
@@ -49,12 +49,12 @@ export function useSwipe({ enabled, onRelease }: { enabled: boolean; onRelease(s
         }
       }
       e.preventDefault();
-      setState({ dx: Math.max(0, dx), width: g.width });
+      setState({ dx, width: g.width });
     },
     onPointerUp(e: PointerEvent<HTMLElement>) {
       const g = gesture.current;
       if (!g || g.pointerId !== e.pointerId) return;
-      const stage = g.swiping ? swipeStage(Math.max(0, e.clientX - g.x), g.width) : "none";
+      const stage = g.swiping ? swipeStage(e.clientX - g.x, g.width) : "none";
       end();
       if (stage !== "none") onRelease(stage);
     },

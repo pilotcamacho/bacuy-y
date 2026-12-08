@@ -469,6 +469,81 @@ describe("fast hide: swipe right, Ctrl+Shift+H, the moon button", () => {
   });
 });
 
+describe("move to the top: swipe left, Alt+Home, the ⤒ button", () => {
+  async function threeLines() {
+    const user = userEvent.setup();
+    await mount();
+    await user.click(boxes()[0]!);
+    await user.keyboard("uno{Enter}dos{Enter}tres");
+    await act(() => usePageStore.getState().flushAll());
+    return user;
+  }
+
+  it("the ⤒ button puts the line first (stored too), with an undo toast that puts it back", async () => {
+    const user = await threeLines();
+    expect(screen.getByTestId("line-top-2")).toHaveAccessibleName("Subir arriba del todo (renglón 3) · Alt+Inicio");
+    await user.click(screen.getByTestId("line-top-2"));
+    await waitFor(() => expect(values()).toEqual(["tres", "uno", "dos"]));
+    expect(await storedLines()).toEqual(["tres", "uno", "dos"]);
+    expect(screen.getByTestId("moved-to-top")).toHaveTextContent("Renglón subido arriba del todo");
+    await user.click(screen.getByRole("button", { name: "Deshacer" }));
+    await waitFor(() => expect(values()).toEqual(["uno", "dos", "tres"]));
+    expect(await storedLines()).toEqual(["uno", "dos", "tres"]);
+  });
+
+  it("the first line has no ⤒ (it is already there)", async () => {
+    await threeLines();
+    expect(screen.getByTestId("line-top-0")).toBeDisabled();
+  });
+
+  it("Alt+Home moves the line being typed in, and the caret goes along", async () => {
+    const user = await threeLines();
+    caretAt(boxes()[1]!, 2);
+    await user.keyboard("{Alt>}{Home}{/Alt}");
+    await waitFor(() => expect(values()).toEqual(["dos", "uno", "tres"]));
+    expect(boxes()[0]).toHaveFocus();
+    await user.keyboard("X");
+    await waitFor(() => expect(values()[0]).toBe("doXs"));
+  });
+
+  it("goes above lines that are hidden now, so it is still first when they come back", async () => {
+    const user = await threeLines();
+    await user.click(screen.getByTestId("line-hide-0"));
+    await waitFor(() => expect(values()).toEqual(["dos", "tres"]));
+    await user.click(screen.getByTestId("line-top-1"));
+    await waitFor(() => expect(values()).toEqual(["tres", "dos"]));
+    expect(await storedLines()).toEqual(["tres", "uno", "dos"]);
+  });
+
+  function swipeLeft(row: HTMLElement, by: number, { release = true } = {}) {
+    row.getBoundingClientRect = () => ({ width: 400, height: 28, x: 0, y: 0, top: 0, left: 0, right: 400, bottom: 28, toJSON: () => ({}) });
+    const target = row.querySelector("textarea")!;
+    const opts = { pointerId: 8, pointerType: "touch", isPrimary: true, clientY: 10, bubbles: true };
+    fireEvent.pointerDown(target, { ...opts, clientX: 390 });
+    fireEvent.pointerMove(target, { ...opts, clientX: 375 });
+    fireEvent.pointerMove(target, { ...opts, clientX: 390 - by });
+    if (release) fireEvent.pointerUp(target, { ...opts, clientX: 390 - by });
+  }
+
+  it("a swipe left past the first stop moves the line to the top; the strip says so", async () => {
+    await threeLines();
+    swipeLeft(screen.getByTestId("line-row-2"), 150, { release: false });
+    expect(screen.getByTestId("line-swipe-2")).toHaveAttribute("data-stage", "top");
+    expect(screen.getByTestId("line-swipe-2")).toHaveTextContent("Subir arriba del todo");
+    fireEvent.pointerUp(screen.getByTestId("line-row-2").querySelector("textarea")!, { pointerId: 8, pointerType: "touch", isPrimary: true, clientX: 240 });
+    await waitFor(() => expect(values()).toEqual(["tres", "uno", "dos"]));
+    expect(await storedLines()).toEqual(["tres", "uno", "dos"]);
+  });
+
+  it("a short swipe left does nothing", async () => {
+    await threeLines();
+    swipeLeft(screen.getByTestId("line-row-2"), 60);
+    expect(screen.queryByTestId("line-swipe-2")).toBeNull();
+    expect(values()).toEqual(["uno", "dos", "tres"]);
+    expect(screen.queryByTestId("moved-to-top")).toBeNull();
+  });
+});
+
 describe("gratitude lines stand out", () => {
   it("a pending gratitude line gets the warm accent; other lines do not", async () => {
     const user = userEvent.setup();

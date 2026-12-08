@@ -109,6 +109,19 @@ export function LineEditor({ scope = "page" }: { scope?: LineScope }) {
         const target = current[index + direction];
         if (target) store().setFocus(target.id, caret);
       },
+      onMoveToTop: (id, keepFocus) => {
+        const caret = document.activeElement instanceof HTMLTextAreaElement ? document.activeElement.selectionStart : 0;
+        void store()
+          .moveToTop(id)
+          .then(() => {
+            // Alt+Home is typed in the line: the caret follows it to the top (as Alt+↑/↓).
+            // The button and the swipe leave the view where it is.
+            if (!keepFocus) return;
+            const active = document.activeElement;
+            if (!active || active === document.body) store().setFocus(id, caret);
+            else active.scrollIntoView?.({ block: "nearest" });
+          });
+      },
       onTick: (id) => void store().tick(id),
       onOpenPanel: (id) => store().openPanel(id),
       onHideQuick: (id) => void store().hideQuick(id),

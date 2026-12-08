@@ -170,6 +170,7 @@ a DOM. The store applies the result to `LocalDb`.
 | Paste with newlines | First pasted line goes into the current line at the cursor; each following line becomes a new activity below, in order. Empty pasted lines are skipped. |
 | ↑ / ↓ | Move focus to the line above / below, keeping the caret column when possible. |
 | Alt+↑ / Alt+↓ | Move the line one place (new `position` between its new neighbours). |
+| Swipe left (touch) / Alt+Home / ⤒ | **Move to the top** (confirmed 2026-12-08): the line goes before every other line of the page (`positionAtTop`: before the lowest `position` of every live row, hidden and filtered-out ones included, so it is still first when they show again). Only that row changes. The view does not jump (Alt+Home: the caret goes along); a toast "Renglón subido arriba del todo" (`moved-to-top`) offers *Deshacer* (its old `position` back). Nothing happens on the first line shown. The swipe: past ~30 % of the width (min 64 px) a green strip reads "Subir arriba del todo"; released earlier, the line slides back. The ⤒ button (`line-top-<index>`) sits before ☾ (hover / focus; not on touch screens, which swipe). |
 | Drag handle | Same as Alt+arrow, any distance. @dnd-kit with pointer, touch (long-press 250 ms) and keyboard sensors. |
 | Tick / Ctrl+Enter | Type-specific (see §4). |
 | Ctrl+. / ⋯ | Open the side panel for the line. |
@@ -305,7 +306,7 @@ time; only new hides use a changed one. Below, "6:00" stands for the hide time.
   6:00" and releasing hides it until then; past ~62 % (min 160 px) it reads "Elegir hasta
   cuándo…" and releasing opens the picker. Released earlier, it slides back. Only a clearly
   sideways move to the right starts it (`services/editor/swipe.ts`); vertical moves scroll as
-  usual (`touch-action: pan-y`), the drag handle never starts one, and swiping left is unused.
+  usual (`touch-action: pan-y`), the drag handle never starts one, and swiping left moves the line to the top (§3).
 - **Ctrl+Shift+H** (from anywhere in the line) or the **☾ button** next to ⋯ (hover / focus;
   not on touch screens, which swipe): until tomorrow 6:00. **Ctrl+Shift+Alt+H**: the picker.
 - The picker (`hide-picker`) is a bottom sheet on phones: the panel's choices (3 horas, mañana,

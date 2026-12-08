@@ -120,6 +120,17 @@ export function UndoToast() {
     );
   }
 
+  if (notice?.kind === "movedToTop") {
+    return (
+      <div role="status" className={TOAST} data-testid="moved-to-top">
+        <span>{t("page.movedToTop")}</span>
+        <button type="button" className={ACTION} onClick={() => void usePageStore.getState().undoMoveToTop()}>
+          {t("page.undo")}
+        </button>
+      </div>
+    );
+  }
+
   if (notice?.kind === "spacingOverride") {
     return (
       <div role="status" className={TOAST} data-testid="spacing-override">

@@ -23,6 +23,7 @@
     "placeholder": "Escribe aquí…",
     "loadError": "No se pudieron cargar los renglones guardados en este navegador.",
     "lineMerged": "Renglón unido al de arriba",
+    "movedToTop": "Renglón subido arriba del todo",
     "undo": "Deshacer",
     "dnd": {
       "instructions": "Para mover un renglón, pulsa espacio o Intro, usa las flechas arriba y abajo y vuelve a pulsar espacio o Intro para soltarlo. Escape cancela.",
@@ -273,7 +274,9 @@
     "moment": "Momento",
     "paused": "En pausa",
     "more": "Detalles del renglón {{n}}",
-    "hideQuick": "Ocultar hasta mañana {{time}} (renglón {{n}}) · Ctrl+Mayús+H"
+    "hideQuick": "Ocultar hasta mañana {{time}} (renglón {{n}}) · Ctrl+Mayús+H",
+    "toTop": "Subir arriba del todo (renglón {{n}}) · Alt+Inicio",
+    "swipeTop": "Subir arriba del todo"
   },
   "panel": {
     "title": "Detalles del renglón",
@@ -607,10 +610,12 @@
       "backspace": "Al principio: unir con el de arriba",
       "arrows": "Ir al renglón de arriba o de abajo",
       "altArrows": "Mover el renglón",
+      "altHome": "Subir el renglón arriba del todo (también el botón ⤒)",
       "ctrlEnter": "Marcar como hecho",
       "ctrlDot": "Abrir el panel del renglón",
       "ctrlShiftH": "Ocultar hasta mañana {{time}} (con Alt: elegir hasta cuándo)",
       "swipe": "En el teléfono: desliza el renglón a la derecha para ocultarlo hasta mañana {{time}}; deslízalo más para elegir hasta cuándo",
+      "swipeLeft": "En el teléfono: desliza el renglón a la izquierda para subirlo arriba del todo",
       "tab": "Completar la sugerencia",
       "escape": "Cerrar las sugerencias o el panel"
     },

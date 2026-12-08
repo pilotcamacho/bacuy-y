@@ -26,6 +26,8 @@ export interface LineHandlers {
   onDeleteAtEnd(id: string): Promise<boolean>;
   onPaste(id: string, selStart: number, selEnd: number, text: string): void;
   onMove(id: string, delta: number): void;
+  /** Swipe left / Alt+Home (`keepFocus`: the caret goes along) / the ⤒ button: to the top of the page. */
+  onMoveToTop(id: string, keepFocus: boolean): void;
   onFocusNeighbour(id: string, direction: -1 | 1, caret: number): void;
   onTick(id: string): void;
   onOpenPanel(id: string): void;
@@ -115,9 +117,11 @@ export const LineRow = memo(function LineRow(props: Props) {
   const suggestions = useLineSuggestions({ id: line.id, raw: line.rawInput, flags, inputRef: ref, onType: props.onType });
   const swipe = useSwipe({
     enabled: !!row && !isDragging,
-    onRelease: (stage) => (stage === "pick" ? props.onHidePicker(line.id) : props.onHideQuick(line.id)),
+    onRelease: (stage) =>
+      stage === "top" ? props.onMoveToTop(line.id, false) : stage === "pick" ? props.onHidePicker(line.id) : props.onHideQuick(line.id),
   });
-  const swiping = swipe.dx > 0;
+  const swiping = swipe.dx !== 0;
+  const swipingLeft = swipe.dx < 0;
   const listOpen = suggestions.items.length > 0;
 
   useEffect(() => {
@@ -150,6 +154,11 @@ export const LineRow = memo(function LineRow(props: Props) {
     if (e.key === "Delete" && plain && s === value.length && end === value.length) {
       e.preventDefault();
       void props.onDeleteAtEnd(line.id);
+      return;
+    }
+    if (e.key === "Home" && e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && row) {
+      e.preventDefault();
+      props.onMoveToTop(line.id, true);
       return;
     }
     if ((e.key === "ArrowUp" || e.key === "ArrowDown") && e.altKey && !e.ctrlKey && !e.metaKey) {
@@ -196,7 +205,7 @@ export const LineRow = memo(function LineRow(props: Props) {
       className={`group relative touch-pan-y rounded ${swiping ? "overflow-hidden" : ""} ${isDragging ? "z-10 bg-white shadow-md dark:bg-neutral-900" : ""}`}
       data-testid={`line-row-${index}`}
     >
-      {swiping && (
+      {swiping && !swipingLeft && (
         <div
           aria-hidden="true"
           data-testid={`line-swipe-${index}`}
@@ -207,6 +216,19 @@ export const LineRow = memo(function LineRow(props: Props) {
         >
           <MoonIcon />
           {swipe.stage === "pick" ? t("hide.swipePick") : t("hide.swipeQuick", { when: t("hide.presets.tomorrow", { time: hideTime }) })}
+        </div>
+      )}
+      {swipingLeft && (
+        <div
+          aria-hidden="true"
+          data-testid={`line-swipe-${index}`}
+          data-stage={swipe.stage}
+          className={`absolute inset-0 flex items-center justify-end gap-2 rounded px-3 text-sm font-medium text-white ${
+            swipe.stage === "top" ? "bg-emerald-600" : "bg-neutral-400 dark:bg-neutral-600"
+          }`}
+        >
+          {t("line.swipeTop")}
+          <ToTopIcon />
         </div>
       )}
       <div
@@ -294,6 +316,17 @@ export const LineRow = memo(function LineRow(props: Props) {
       </div>
       <button
         type="button"
+        onClick={() => row && props.onMoveToTop(line.id, false)}
+        disabled={!row || index === 0}
+        aria-label={t("line.toTop", { n: index + 1 })}
+        title={t("line.toTop", { n: index + 1 })}
+        data-testid={`line-top-${index}`}
+        className="mt-1 flex h-7 w-7 shrink-0 items-center justify-center rounded text-neutral-400 opacity-0 outline-none hover:bg-neutral-100 hover:text-neutral-700 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-indigo-500 group-focus-within:opacity-100 group-hover:opacity-100 disabled:invisible dark:hover:bg-neutral-800 dark:hover:text-neutral-200 [@media(hover:none)]:hidden"
+      >
+        <ToTopIcon />
+      </button>
+      <button
+        type="button"
         onClick={() => row && props.onHideQuick(line.id)}
         disabled={!row}
         aria-label={t("line.hideQuick", { n: index + 1, time: hideTime })}
@@ -322,6 +355,15 @@ export const LineRow = memo(function LineRow(props: Props) {
     </div>
   );
 });
+
+/** ⤒: a bar with an arrow up to it. */
+function ToTopIcon() {
+  return (
+    <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 2.5h10M8 14V6M4.5 9.5 8 6l3.5 3.5" />
+    </svg>
+  );
+}
 
 function MoonIcon() {
   return (
